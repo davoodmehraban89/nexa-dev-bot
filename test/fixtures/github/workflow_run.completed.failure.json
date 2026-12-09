@@ -1,0 +1,84 @@
+{
+  "action": "completed",
+  "workflow_run": {
+    "id": 13002200114,
+    "name": "CI",
+    "node_id": "WFR_kwDOsampleCI",
+    "head_branch": "main",
+    "head_sha": "3f19a0c7d8b5e2146c9a7f0d3b8e5a1c6d2f4b90",
+    "path": ".github/workflows/ci.yml",
+    "display_title": "fix: clamp log tail",
+    "run_number": 214,
+    "run_attempt": 1,
+    "event": "push",
+    "status": "completed",
+    "conclusion": "failure",
+    "workflow_id": 9200001,
+    "check_suite_id": 22000000001,
+    "created_at": "2026-11-05T06:41:02Z",
+    "updated_at": "2026-11-05T06:44:31Z",
+    "run_started_at": "2026-11-05T06:41:09Z",
+    "actor": {
+      "login": "octo-owner",
+      "id": 8100000,
+      "type": "User"
+    },
+    "triggering_actor": {
+      "login": "octo-owner",
+      "id": 8100000,
+      "type": "User"
+    },
+    "pull_requests": [],
+    "head_commit": {
+      "id": "3f19a0c7d8b5e2146c9a7f0d3b8e5a1c6d2f4b90",
+      "tree_id": "9b2f0d4c1a7e5b8c3d6f0a2b4c8d1e3f5a7b9c0d",
+      "message": "fix: clamp log tail\n\nKeep the log viewer bounded.",
+      "timestamp": "2026-11-05T06:40:55Z",
+      "author": {
+        "name": "Octo Owner",
+        "email": "owner@example.test"
+      },
+      "committer": {
+        "name": "Octo Owner",
+        "email": "owner@example.test"
+      }
+    },
+    "repository": {
+      "id": 810000001,
+      "name": "sample-repo",
+      "full_name": "octo-owner/sample-repo",
+      "private": true,
+      "owner": {
+        "login": "octo-owner",
+        "id": 8100000,
+        "type": "User"
+      },
+      "default_branch": "main"
+    }
+  },
+  "workflow": {
+    "id": 9200001,
+    "name": "CI",
+    "path": ".github/workflows/ci.yml",
+    "state": "active"
+  },
+  "repository": {
+    "id": 810000001,
+    "node_id": "R_kgDOsample01",
+    "name": "sample-repo",
+    "full_name": "octo-owner/sample-repo",
+    "private": true,
+    "owner": {
+      "login": "octo-owner",
+      "id": 8100000,
+      "type": "User"
+    },
+    "html_url": "https://github.com/octo-owner/sample-repo",
+    "default_branch": "main"
+  },
+  "sender": {
+    "login": "octo-owner",
+    "id": 8100000,
+    "type": "User"
+  }
+}

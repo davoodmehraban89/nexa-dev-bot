@@ -1,3 +1,4 @@
+import { redactText, secretsFromEnv } from './redact.js';
 const configured = value => Boolean(String(value || '').trim());
 
 function safeConfigured(checkable) {
@@ -47,15 +48,7 @@ export class RuntimeDiagnostics {
   }
 
   redact(value) {
-    let text = String(value ?? '');
-    const secrets = [
-      this.env.TELEGRAM_BOT_TOKEN,
-      this.env.TELEGRAM_WEBHOOK_SECRET,
-      this.env.GITHUB_TOKEN,
-      this.env.APPROVAL_SIGNING_SECRET
-    ].map(secret => String(secret || '')).filter(Boolean);
-    for (const secret of secrets) text = text.split(secret).join('[REDACTED]');
-    return text;
+    return redactText(value, { knownSecrets: secretsFromEnv(this.env) });
   }
 
   getPluginSummary() {

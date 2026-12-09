@@ -1,22 +1,7 @@
-function redactString(value, secrets) {
-  let result = value;
-  for (const secret of secrets) {
-    if (secret) result = result.split(secret).join('[REDACTED]');
-  }
-  return result;
-}
+import { redactValue } from './redact.js';
 
-function sanitize(value, secrets) {
-  if (typeof value === 'string') return redactString(value, secrets);
-  if (Array.isArray(value)) return value.map(item => sanitize(item, secrets));
-  if (value && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, nested]) => [key, sanitize(nested, secrets)])
-    );
-  }
-  return value;
-}
-
+// Audit records are the last line of defence: every string that reaches a sink
+// passes through the central redaction boundary, not just the configured secrets.
 export class AuditLogger {
   constructor({ secrets = [], sink } = {}) {
     this.secrets = secrets.map(value => String(value || '')).filter(Boolean);
@@ -24,7 +9,7 @@ export class AuditLogger {
   }
 
   log(event) {
-    const sanitized = sanitize(event, this.secrets);
+    const sanitized = redactValue(event, { knownSecrets: this.secrets });
     try {
       this.sink(sanitized);
     } catch {

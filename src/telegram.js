@@ -4,6 +4,18 @@ export class TelegramClient {
     this.baseUrl = options.baseUrl || `https://api.telegram.org/bot${botToken}`;
     this.fileBaseUrl = options.fileBaseUrl || `https://api.telegram.org/file/bot${botToken}`;
     this.fetchFn = options.fetch || ((...args) => fetch(...args));
+    this.rateLimiter = options.rateLimiter || null;
+  }
+
+  // Telegram sends rate-limit hints on 429; keep them on the thrown error so the
+  // outbound limiter can honour retry_after instead of guessing.
+  #providerError(message, { status, body }) {
+    const error = new Error(message);
+    const errorCode = body?.error_code ?? status;
+    if (errorCode !== undefined && errorCode !== null) error.error_code = errorCode;
+    if (status !== undefined) error.status = status;
+    if (body?.parameters && typeof body.parameters === 'object') error.parameters = body.parameters;
+    return error;
   }
 
   async callApi(method, payload) {
@@ -31,12 +43,12 @@ export class TelegramClient {
 
     if (!response.ok) {
       const detail = body?.description ? ` ${body.description}` : '';
-      throw new Error(`Telegram API ${method} failed: ${response.status}${detail}`);
+      throw this.#providerError(`Telegram API ${method} failed: ${response.status}${detail}`, { status: response.status, body });
     }
 
     if (!body || body.ok !== true) {
       const detail = body?.description || 'Unknown Telegram API error';
-      throw new Error(`Telegram API ${method} failed: ${detail}`);
+      throw this.#providerError(`Telegram API ${method} failed: ${detail}`, { status: response.status, body });
     }
 
     return body;
@@ -85,7 +97,8 @@ export class TelegramClient {
       parse_mode: parseMode
     };
     if (replyMarkup) payload.reply_markup = replyMarkup;
-    return this.callApi('sendMessage', payload);
+    const send = () => this.callApi('sendMessage', payload);
+    return this.rateLimiter ? this.rateLimiter.schedule(chatId, send) : send();
   }
 
   async editMessageText(chatId, messageId, text, replyMarkup = null, parseMode = 'HTML') {

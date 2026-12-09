@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nexa Studio · نمونهٔ مینی‌اپ</title>
+<style>
+:root{color-scheme:dark;--bg:#0e151d;--surface:#141f2a;--raised:#192632;--line:#2b3b48;--text:#f2f6f7;--muted:#a1b3c2;--accent:#a8f4ce;--accent-bg:#203d39;--danger:#ffac9f;--warning:#ffd792;--mono:ui-monospace,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f8f7;--surface:#fff;--raised:#e8f2ef;--line:#cadad5;--text:#112a25;--muted:#465e58;--accent:#125b42;--accent-bg:#d6ede3;--danger:#9c352b;--warning:#785116}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.72 "Vazirmatn","Noto Sans Arabic",Tahoma,sans-serif}
+button,input,textarea,select{font:inherit}
+button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
+button,a{cursor:pointer}
+a{color:var(--accent)}
+button{color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button{min-height:44px}
+bdi,.tech{direction:ltr;unicode-bidi:isolate;font-family:var(--mono)}
+small,.muted{color:var(--muted)}
+.top{border-bottom:1px solid var(--line);background:var(--surface)}
+.top-inner,.layout,.nav-inner{max-width:1120px;margin:auto;padding-inline:28px}
+.top-inner{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{height:36px;width:36px;border-radius:12px;background:var(--accent-bg);color:var(--accent);display:grid;place-items:center;font:bold 16px var(--mono)}
+.brand-name{font:700 19px var(--mono);letter-spacing:-.7px}
+.top-actions{display:flex;align-items:center;gap:12px}
+.icon-btn,.plain,.chip,.main-btn{border:1px solid var(--line);border-radius:11px;background:var(--surface);padding:7px 14px}
+.icon-btn{min-width:44px;padding:4px 11px;font-size:19px}
+.main-btn{background:var(--accent);color:var(--bg);border-color:transparent;font-weight:800}
+:root[data-theme=light] .main-btn{color:#fff}
+.layout{padding-block:26px 104px}
+.page-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:16px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,5vw,36px);line-height:1.55;letter-spacing:-1px}
+h2{font-size:19px}
+h3{font-size:16px}
+.search{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:5px 13px;margin-bottom:20px}
+.search span{font-size:24px;color:var(--accent)}
+.search input{flex:1;min-width:0;min-height:42px;border:0;background:transparent;color:var(--text);padding-inline:3px}
+.search input::placeholder{color:var(--muted)}
+.search kbd{font:12px var(--mono);color:var(--muted);border:1px solid var(--line);padding:4px;border-radius:4px}
+.search-results{padding:10px;margin-bottom:20px}
+.hero{background:linear-gradient(112deg,#244242,#193137 65%,#182933);color:#eff9f5;border:1px solid #40636a;border-radius:19px;padding:24px 26px;display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:center;margin-bottom:22px}
+.hero small{display:block;color:#a8f4ce;margin-bottom:4px;font-weight:700}
+.hero h2{font-size:clamp(23px,4.4vw,32px);line-height:1.46}
+.hero p{color:#c5dcd5;margin:6px 0 15px}
+.hero .main-btn{background:#a8f4ce;color:#0f2c23}
+.terminal{border:1px solid #50716f;border-radius:13px;background:#142b30;padding:14px 18px;font:12px/1.9 var(--mono);direction:ltr;color:#d4ede5;overflow:auto}
+.terminal .dots{display:block;color:#91acac;letter-spacing:4px;font-size:14px;margin-bottom:5px}
+.term-path{color:#a8f4ce}
+.grid{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 17px 8px}
+.filters{display:flex;gap:6px;padding:0 15px 9px;overflow:auto}
+.chip{padding:4px 12px;min-height:44px;white-space:nowrap;color:var(--muted);background:transparent}
+.chip[aria-pressed=true]{background:var(--accent-bg);color:var(--accent);border-color:transparent;font-weight:700}
+.item{border:0;border-top:1px solid var(--line);background:transparent;width:100%;display:flex;align-items:center;gap:11px;text-align:right;padding:10px 15px;min-height:66px}
+.item:hover{background:var(--raised)}
+.item strong,.item small{display:block}
+.item .arrow{margin-inline-start:auto;color:var(--muted);font-size:20px}
+.status{height:31px;width:31px;flex:0 0 31px;display:grid;place-items:center;background:var(--accent-bg);border-radius:9px;color:var(--accent);font-family:var(--mono);font-weight:bold}
+.status.bad{color:var(--danger);background:color-mix(in srgb,var(--danger) 13%,var(--surface))}
+.status.warn{color:var(--warning);background:color-mix(in srgb,var(--warning) 13%,var(--surface))}
+.nav{position:fixed;bottom:0;inset-inline:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:2}
+.nav-inner{display:grid;grid-template-columns:repeat(4,1fr)}
+.nav button{display:grid;justify-items:center;gap:0;min-height:61px;background:none;border:0;border-top:2px solid transparent;color:var(--muted);padding:4px 8px}
+.nav button span{font-size:19px;line-height:1.35}
+.nav button[aria-current=page]{color:var(--accent);border-color:var(--accent);background:var(--accent-bg);font-weight:700}
+[hidden]{display:none!important}
+.view-body,.detail-body,.form{display:grid;gap:13px;padding:15px 17px 20px}
+.detail-body pre{margin:0;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:auto;font:12px/1.8 var(--mono);direction:ltr;text-align:left}
+.detail-body p,.detail-body h3{margin:0}
+.eyebrow{color:var(--accent);font-weight:700}
+.field{display:grid;gap:4px}
+.field input,.field textarea,.field select{background:var(--bg);color:var(--text);padding:9px 12px;border:1px solid var(--line);border-radius:10px;min-height:44px;width:100%}
+.field textarea{resize:vertical;min-height:100px}
+.demo{background:var(--accent-bg);color:var(--accent);border-radius:9px;padding:7px 11px}
+dialog{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:17px;width:min(560px,calc(100% - 24px));max-height:85dvh;padding:0}
+dialog::backdrop{background:#081017b8}
+dialog header{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding:10px 15px}
+dialog .close{font-size:20px}
+.links,.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.links a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:680px){
+  .top-inner,.layout,.nav-inner{padding-inline:14px}
+  .top-inner{min-height:61px}
+  .layout{padding-top:16px}
+  .page-heading{margin-bottom:13px}
+  .hero{grid-template-columns:1fr;padding:16px 17px;gap:10px;margin-bottom:15px}
+  .terminal{display:none}
+  .grid{grid-template-columns:1fr;gap:13px}
+  .search{margin-bottom:14px}
+  .search kbd{display:none}
+  .nav-inner{padding-inline:0}
+}
+@media(prefers-reduced-motion:no-preference){button{transition:background .15s ease}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand"><div class="brand-mark" aria-hidden="true">&gt;_</div><b class="brand-name tech">Nexa Studio</b></div>
+    <div class="top-actions"><small>پیش‌نمایش تعاملی</small><button class="icon-btn" id="theme" type="button" aria-label="تغییر پوسته" aria-pressed="false">☼</button></div>
+  </div>
+</header>
+<main class="layout">
+  <div class="page-heading"><div><h1 id="page-title" tabindex="-1">پیگیری</h1><p class="muted" id="page-caption">تست‌ها و PRهایی که به توجهت نیاز دارند.</p></div></div>
+  <div class="search">
+    <span aria-hidden="true">⌕</span>
+    <input id="query" type="search" dir="auto" aria-label="جست‌وجوی مخزن، فایل یا Issue" placeholder="جست‌وجوی مخزن، فایل یا Issue">
+    <kbd aria-hidden="true">/</kbd>
+  </div>
+  <section id="search-results" class="panel search-results" aria-label="نتایج جست‌وجو" hidden></section>
+  <section data-view="inbox">
+    <article class="hero">
+      <div>
+        <small>راهنمای ورود به پروژه</small>
+        <h2>از کجا شروع کنم؟</h2>
+        <p>نقطهٔ ورود، دستور اجرا و تست‌های یک مخزن را یک‌جا ببین.</p>
+        <button class="main-btn" type="button" data-open="guide">دیدن راهنمای مخزن</button>
+      </div>
+      <div class="terminal" aria-hidden="true">
+        <span class="dots">● ● ●</span>
+        <span class="term-path">nexa-dev-bot/</span><br>
+        ├── src/index.js<br>
+        ├── test/bot.test.js<br>
+        └── README.md<br>
+        <span class="term-path">$ npm test</span>
+      </div>
+    </article>
+    <div class="grid">
+      <section class="panel" aria-labelledby="inbox-title">
+        <div class="panel-head"><h2 id="inbox-title">نیازمند توجه</h2><small>امروز</small></div>
+        <div class="filters" aria-label="فیلتر پیگیری">
+          <button type="button" class="chip" data-filter="all" aria-pressed="true">همه</button>
+          <button type="button" class="chip" data-filter="ci" aria-pressed="false">تست‌ها</button>
+          <button type="button" class="chip" data-filter="pr" aria-pressed="false">بازبینی</button>
+        </div>
+        <button class="item" type="button" data-kind="ci" data-open="ci"><span class="status bad" aria-hidden="true">!</span><span><strong>تست‌های شاخهٔ اصلی شکست خورد</strong><small><bdi>nexa-dev-bot · CI #214</bdi></small></span><span class="arrow" aria-hidden="true">‹</span></button>
+        <button class="item" type="button" data-kind="pr" data-open="pr"><span class="status warn" aria-hidden="true">↗</span><span><strong>بازبینی تغییرات منوی پروژه</strong><small><bdi>nexa-dev-bot · PR #41</bdi></small></span><span class="arrow" aria-hidden="true">‹</span></button>
+      </section>
+      <section class="panel" aria-labelledby="projects-title">
+        <div class="panel-head"><h2 id="projects-title">پروژه‌های من</h2></div>
+        <button class="item" type="button" data-open="guide"><span class="status" aria-hidden="true">&gt;_</span><span><strong><bdi>nexa-dev-bot</bdi></strong><small>راهنما و فایل‌های کلیدی</small></span><span class="arrow" aria-hidden="true">‹</span></button>
+        <button class="item" type="button" data-tab="projects"><span class="status" aria-hidden="true">+</span><span><strong>جست‌وجوی پروژه</strong><small>نام یا لینک GitHub</small></span><span class="arrow" aria-hidden="true">‹</span></button>
+      </section>
+    </div>
+  </section>
+  <section data-view="projects" class="panel" hidden>
+    <div class="panel-head"><h2>مخزن‌ها</h2></div>
+    <button class="item" type="button" data-open="guide"><span class="status" aria-hidden="true">&gt;_</span><span><strong><bdi>nexa-dev-bot</bdi></strong><small>دیدن نقشهٔ پروژه</small></span><span class="arrow" aria-hidden="true">‹</span></button>
+    <button class="item" type="button" data-open="issue"><span class="status warn" aria-hidden="true">#</span><span><strong>مسیر رفع خطای منو</strong><small><bdi>Issue #42</bdi> · نمونهٔ شروع کار</small></span><span class="arrow" aria-hidden="true">‹</span></button>
+  </section>
+  <section data-view="capture" class="panel" hidden>
+    <form class="form" id="capture">
+      <label class="field">مخزن<select><option>nexa-dev-bot</option></select></label>
+      <label class="field">عنوان Issue<input id="issue-title" required maxlength="120" dir="auto" placeholder="مثلاً خطا هنگام باز کردن منوی پروژه"></label>
+      <label class="field">شرح<textarea id="issue-body" required maxlength="1000" dir="auto" placeholder="چه شد و انتظار داشتی چه اتفاقی بیفتد؟"></textarea></label>
+      <div><button class="main-btn" type="submit">پیش‌نمایش Issue</button></div>
+    </form>
+  </section>
+  <section data-view="settings" class="panel" hidden>
+    <div class="form">
+      <h2>اعلان‌های <bdi>nexa-dev-bot</bdi></h2>
+      <label class="item"><input type="checkbox" checked> شکست تست شاخهٔ اصلی</label>
+      <label class="item"><input type="checkbox" checked> PR منتظر بازبینی من</label>
+      <label class="item"><input type="checkbox"> خلاصهٔ روزانه</label>
+      <p class="muted">این تنظیمات فقط در پیش‌نمایش تغییر می‌کنند.</p>
+    </div>
+  </section>
+</main>
+<nav class="nav" aria-label="بخش‌های Nexa Studio"><div class="nav-inner">
+  <button type="button" data-tab="inbox" aria-current="page"><span aria-hidden="true">▤</span>پیگیری</button>
+  <button type="button" data-tab="projects"><span aria-hidden="true">▱</span>پروژه‌ها</button>
+  <button type="button" data-tab="capture"><span aria-hidden="true">⊕</span>ثبت</button>
+  <button type="button" data-tab="settings"><span aria-hidden="true">⚙</span>تنظیمات</button>
+</div></nav>
+<dialog id="detail" aria-labelledby="detail-title">
+  <header><h2 id="detail-title"></h2><button class="icon-btn close" type="button" aria-label="بستن">×</button></header>
+  <div id="detail-content" class="detail-body"></div>
+</dialog>
+<template id="guide">
+  <p class="eyebrow"><bdi>nexa-dev-bot · 5d1c083</bdi></p>
+  <p>ربات تلگرام روی Cloudflare Workers. اولین درخواست از ورودی Worker به کلاس ربات می‌رسد.</p>
+  <div class="links"><a href="https://github.com/davoodmehraban89/nexa-dev-bot/blob/5d1c083/src/index.js" target="_blank" rel="noopener"><bdi>src/index.js ↗</bdi></a><a href="https://github.com/davoodmehraban89/nexa-dev-bot/blob/5d1c083/README.md" target="_blank" rel="noopener"><bdi>README.md ↗</bdi></a></div>
+  <h3>اجرای تست‌ها</h3><pre>npm test</pre>
+  <div class="actions"><button type="button" class="plain" data-open="issue">دیدن نمونهٔ مسیر یک Issue</button></div>
+</template>
+<template id="issue">
+  <p class="eyebrow">نمونهٔ Issue · منوی پروژه</p>
+  <p>برای دنبال‌کردن رفتار منو، ابتدا مسیر Callback را در کلاس ربات ببین و بعد تست‌های ربات را بررسی کن.</p>
+  <div class="links"><a href="https://github.com/davoodmehraban89/nexa-dev-bot/blob/5d1c083/src/bot-legacy.js" target="_blank" rel="noopener"><bdi>src/bot-legacy.js ↗</bdi></a><a href="https://github.com/davoodmehraban89/nexa-dev-bot/blob/5d1c083/test/bot.test.js" target="_blank" rel="noopener"><bdi>test/bot.test.js ↗</bdi></a></div>
+</template>
+<template id="ci">
+  <p class="eyebrow"><bdi>CI #214 · main · test</bdi></p>
+  <h3>مرحلهٔ شکست‌خورده</h3><pre>Run npm test
+Expected status: 200
+Received status: 401</pre>
+  <p>سرنخ نمونه: مسیر احراز هویت برای درخواست تست پاسخ ۴۰۱ داده است.</p>
+  <div class="actions"><button type="button" class="main-btn" data-open="approval">بررسی اجرای مجدد</button></div>
+</template>
+<template id="pr">
+  <p class="eyebrow"><bdi>PR #41 · update-project-menu</bdi></p>
+  <p>ترتیب گزینه‌های منوی پروژه تغییر کرده است. در این مثال، دو چک موفق‌اند و یک بازبینی باقی مانده.</p>
+  <pre>src/menu.js
+- renderDefaultMenu()
++ renderProjectMenu()</pre>
+  <p class="muted">Diff نمایشی</p>
+</template>
+<template id="approval">
+  <p>اجرای مجدد Jobهای شکست‌خورده برای <bdi>CI #214</bdi>.</p>
+  <p class="demo">این پیش‌نمایش به تلگرام یا GitHub درخواست ارسال نمی‌کند.</p>
+  <button type="button" class="plain" data-open="ci">بازگشت به خطا</button>
+</template>
+<script>
+const titles = {
+  inbox: ['پیگیری', 'تست‌ها و PRهایی که به توجهت نیاز دارند.'],
+  projects: ['پروژه‌ها', 'مخزن، ساختار کد و مسیر شروع'],
+  capture: ['ثبت', 'یک ایده یا خطا را به پیش‌نویس Issue تبدیل کن.'],
+  settings: ['تنظیمات', 'اعلان‌هایی را که می‌خواهی انتخاب کن.']
+};
+const details = {
+  guide: 'از کجا شروع کنم؟', issue: 'کجای کد را ببینم؟',
+  ci: 'جزئیات شکست تست', pr: 'بازبینی PR', approval: 'پیش‌نمایش تأیید'
+};
+const query = document.querySelector('#query');
+const results = document.querySelector('#search-results');
+const dialog = document.querySelector('#detail');
+const detailTitle = document.querySelector('#detail-title');
+const detailContent = document.querySelector('#detail-content');
+const searchEntries = [
+  ['nexa-dev-bot', 'مخزن', 'guide', 'github.com/davoodmehraban89/nexa-dev-bot پروژه ربات'],
+  ['src/index.js', 'نقطهٔ ورود Worker', 'guide', 'ورودی worker'],
+  ['Issue #42', 'نمونهٔ خطای منو', 'issue', 'منو issue خطا'],
+  ['CI #214', 'اجرای ناموفق تست', 'ci', 'تست شکست test'],
+  ['PR #41', 'بازبینی منوی پروژه', 'pr', 'تغییر بازبینی pull request']
+];
+function renderSearch() {
+  const value = query.value.trim().toLowerCase();
+  results.hidden = value.length === 0;
+  results.replaceChildren();
+  if (!value) return;
+  const matches = searchEntries.filter(entry => entry.join(' ').toLowerCase().includes(value));
+  if (!matches.length) {
+    results.textContent = 'در داده‌های نمونه نتیجه‌ای پیدا نشد.';
+    return;
+  }
+  for (const [label, caption, detail] of matches) {
+    const button = document.createElement('button');
+    const title = document.createElement('bdi');
+    const description = document.createElement('small');
+    button.type = 'button';
+    button.className = 'item';
+    button.dataset.open = detail;
+    title.textContent = label;
+    description.textContent = caption;
+    button.append(title, description);
+    results.append(button);
+  }
+}
+function selectTab(tab) {
+  for (const view of document.querySelectorAll('[data-view]')) view.hidden = view.dataset.view !== tab;
+  for (const button of document.querySelectorAll('.nav [data-tab]')) {
+    if (button.dataset.tab === tab) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  }
+  document.querySelector('#page-title').textContent = titles[tab][0];
+  document.querySelector('#page-caption').textContent = titles[tab][1];
+  query.value = '';
+  renderSearch();
+  window.scrollTo(0, 0);
+  document.querySelector('#page-title').focus({ preventScroll: true });
+}
+function openDetail(key) {
+  detailTitle.textContent = details[key];
+  detailContent.replaceChildren(document.getElementById(key).content.cloneNode(true));
+  if (!dialog.open) dialog.showModal();
+  dialog.querySelector('.close').focus();
+}
+document.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  if (button.dataset.tab) selectTab(button.dataset.tab);
+  if (button.dataset.open) openDetail(button.dataset.open);
+  if (button.classList.contains('close')) dialog.close();
+  if (button.dataset.filter) {
+    for (const filter of document.querySelectorAll('[data-filter]')) filter.setAttribute('aria-pressed', String(filter === button));
+    for (const item of document.querySelectorAll('[data-kind]')) item.hidden = button.dataset.filter !== 'all' && item.dataset.kind !== button.dataset.filter;
+  }
+});
+query.addEventListener('input', renderSearch);
+document.addEventListener('keydown', event => {
+  if (event.key === '/' && !dialog.open && !event.target.matches('input,textarea,select')) {
+    event.preventDefault();
+    query.focus();
+  }
+});
+document.querySelector('#theme').addEventListener('click', event => {
+  const light = document.documentElement.dataset.theme !== 'light';
+  document.documentElement.dataset.theme = light ? 'light' : 'dark';
+  event.currentTarget.setAttribute('aria-pressed', String(light));
+});
+document.querySelector('#capture').addEventListener('submit', event => {
+  event.preventDefault();
+  detailTitle.textContent = 'پیش‌نمایش Issue';
+  const heading = document.createElement('h3');
+  const body = document.createElement('p');
+  const note = document.createElement('p');
+  heading.textContent = document.querySelector('#issue-title').value;
+  body.textContent = document.querySelector('#issue-body').value;
+  note.className = 'demo';
+  note.textContent = 'این پیش‌نویس نمایشی است و در GitHub ثبت نمی‌شود.';
+  detailContent.replaceChildren(heading, body, note);
+  dialog.showModal();
+});
+</script>
+</body>
+</html>

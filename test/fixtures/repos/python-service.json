@@ -1,0 +1,32 @@
+{
+  "repository": {
+    "id": "810000102",
+    "name": "billing-service",
+    "fullName": "octo-owner/billing-service",
+    "private": true,
+    "description": "Billing worker",
+    "defaultBranch": "trunk",
+    "archived": false,
+    "htmlUrl": "https://github.com/octo-owner/billing-service"
+  },
+  "sources": {
+    "sha": "9b2f0d4c1a7e5b8c3d6f0a2b4c8d1e3f5a7b9c0d",
+    "readmePath": "README.md",
+    "readmeText": "# Billing service\n\nسرویس صورت‌حساب که رویدادهای پرداخت را مصرف می‌کند.\n\n```bash\npoetry install\npoetry run pytest\n```\n",
+    "manifests": {
+      "pyproject.toml": "[tool.poetry]\nname = \"billing-service\"\nversion = \"1.4.0\"\n\n[tool.pytest.ini_options]\ntestpaths = [\"tests\"]\n",
+      "poetry.lock": "[[package]]\nname = \"pytest\"\n"
+    },
+    "tree": [
+      { "path": "README.md", "type": "file", "size": 160 },
+      { "path": "pyproject.toml", "type": "file", "size": 120 },
+      { "path": "poetry.lock", "type": "file", "size": 40 },
+      { "path": "src", "type": "dir" },
+      { "path": "src/service", "type": "dir" },
+      { "path": "src/service/main.py", "type": "file", "size": 2100 },
+      { "path": "tests", "type": "dir" },
+      { "path": "tests/test_api.py", "type": "file", "size": 700 }
+    ],
+    "treeTruncated": false
+  }
+}

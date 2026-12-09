@@ -41,6 +41,7 @@ export const githubPluginManifest = Object.freeze({
     'github.workspace.ready': Object.freeze({ risk: 'READ' }),
     'github.workspace.cancel': Object.freeze({ risk: 'READ' }),
     'github.workspace.commit_branch': Object.freeze({ risk: 'WRITE' }),
+    'github.codex.dispatch': Object.freeze({ risk: 'WRITE' }),
     'github.workflow.dispatch': Object.freeze({ risk: 'WRITE' }),
     'github.workflow.job.rerun': Object.freeze({ risk: 'WRITE' }),
     'github.workflow.run.rerun_failed': Object.freeze({ risk: 'WRITE' }),

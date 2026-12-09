@@ -30,6 +30,29 @@ export function createGitHubPlugin(options = {}) {
   return {
     ...base,
     resolveCallback(data, context = {}) {
+      if (data === 'codex:dispatch' && context.approved === true && context.codexTask) {
+        const { repoId, ref, task } = context.codexTask;
+        return {
+          actionId: 'github.codex.dispatch',
+          execute: async () => {
+            const repo = await github.getRepository(repoId);
+            if (repo.defaultBranch !== ref) throw new Error('Default branch changed. Submit a new Codex request.');
+            const run = await github.dispatchCodexWorkflow(repo, task);
+            const buttons = [];
+            if (run?.workflow_run_id && /^\d+$/.test(String(run.workflow_run_id))) {
+              buttons.push({ text: '📊 وضعیت اجرا', callback_data: `run:${repoId}:${run.workflow_run_id}` });
+              buttons.push({ text: 'بازکردن نتیجه در GitHub', url: `${repo.htmlUrl}/actions/runs/${run.workflow_run_id}` });
+            } else {
+              buttons.push({ text: 'بازکردن اجراهای Codex', url: `${repo.htmlUrl}/actions/workflows/nexa-codex.yml` });
+            }
+            return {
+              text: '✅ GitHub درخواست اجرای Codex را پذیرفت. پس از پایان، گزارش و فایل تغییرات در Artifacts همان اجرا قرار می‌گیرند.',
+              reply_markup: { inline_keyboard: [buttons] }
+            };
+          }
+        };
+      }
+
       const dispatch = cp3Pair(data, 'dispatchwf');
       if (dispatch) {
         return {

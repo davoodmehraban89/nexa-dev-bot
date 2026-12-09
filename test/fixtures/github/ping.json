@@ -1,0 +1,57 @@
+{
+  "zen": "Non-blocking is better than blocking.",
+  "hook_id": 4242424,
+  "hook": {
+    "type": "Repository",
+    "id": 4242424,
+    "name": "web",
+    "active": true,
+    "events": [
+      "workflow_run",
+      "pull_request",
+      "pull_request_review",
+      "pull_request_review_comment",
+      "issue_comment",
+      "issues",
+      "release",
+      "dependabot_alert",
+      "secret_scanning_alert"
+    ],
+    "config": {
+      "content_type": "json",
+      "insecure_ssl": "0",
+      "url": "https://nexa-dev-bot.example.test/github/webhook"
+    },
+    "updated_at": "2026-11-02T09:14:00Z",
+    "created_at": "2026-11-02T09:14:00Z",
+    "url": "https://api.github.com/repos/octo-owner/sample-repo/hooks/4242424",
+    "test_url": "https://api.github.com/repos/octo-owner/sample-repo/hooks/4242424/test",
+    "ping_url": "https://api.github.com/repos/octo-owner/sample-repo/hooks/4242424/pings",
+    "deliveries_url": "https://api.github.com/repos/octo-owner/sample-repo/hooks/4242424/deliveries",
+    "last_response": {
+      "code": null,
+      "status": "unused",
+      "message": null
+    }
+  },
+  "repository": {
+    "id": 810000001,
+    "node_id": "R_kgDOsample01",
+    "name": "sample-repo",
+    "full_name": "octo-owner/sample-repo",
+    "private": true,
+    "owner": {
+      "login": "octo-owner",
+      "id": 8100000,
+      "type": "User"
+    },
+    "html_url": "https://github.com/octo-owner/sample-repo",
+    "description": "Anonymized fixture repository",
+    "default_branch": "main"
+  },
+  "sender": {
+    "login": "octo-owner",
+    "id": 8100000,
+    "type": "User"
+  }
+}

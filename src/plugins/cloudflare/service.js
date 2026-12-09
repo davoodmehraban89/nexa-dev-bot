@@ -1,11 +1,13 @@
+import { redactText } from '../../core/redact.js';
 const API_BASE = 'https://api.cloudflare.com/client/v4';
 
 const clean = (value) => String(value ?? '').trim();
 const safe = (value) => encodeURIComponent(clean(value));
 
 function redact(message, token) {
-  const text = String(message || 'Cloudflare request failed');
-  return token ? text.split(token).join('[REDACTED]') : text;
+  return redactText(message || 'Cloudflare request failed', {
+    knownSecrets: token ? [String(token)] : []
+  });
 }
 
 function firstError(payload) {

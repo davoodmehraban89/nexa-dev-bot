@@ -67,7 +67,10 @@ V2.1 شامل Workspace Editor، Ops Console، Security Center، Configuration C
 - `src/cloudflare-menu.js` — افزودن مسیر Cloudflare status به Ops Console بدون تغییر قراردادهای پایه.
 - `src/github.js` — کلاینت احراز هویت‌شده GitHub REST API.
 - `src/telegram.js` — کلاینت Telegram Bot API.
+- `src/core/redact.js` — مرز مشترک Redact؛ تنها محل تعریف الگوهای Secret (توکن GitHub، AWS، تلگرام، Slack، JWT، Bearer، کلید خصوصی، `token=`/`secret=`، URL دارای اعتبارنامه). جزئیات: `docs/SAFETY_BOUNDARIES.md`.
+- `src/core/telegram-rate-limit.js` — صف ارسال هر چت با فاصلهٔ حداقلی، احترام به `retry_after` روی ۴۲۹ و backoff؛ به‌صورت اختیاری به `TelegramClient` تزریق می‌شود.
 - `test/` — تست‌های policy، approval، replay، workspace، editor، guide، ops، Worker و integrations.
+- `test/fixtures/github/` — Payloadهای ناشناس‌شدهٔ واقعی webhook (`ping`، `pull_request.opened`، `workflow_run.completed.failure`) با قواعد ناشناس‌سازی مستند.
 
 ## منوی ربات
 

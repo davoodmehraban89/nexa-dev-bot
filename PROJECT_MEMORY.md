@@ -234,6 +234,57 @@ Conclusion:
 10. Plugin ecosystem and multi-project control plane.
 11. Final hardening, recovery drills, docs and versioning.
 
+## V3 Phase 0b — Shared Safety Core (branch `feat/v3-0-shared-core`) — LOCAL ONLY, NOT PUSHED
+Scope: shared redaction boundary + Telegram outbound pacing + anonymized webhook fixtures.
+No provider mutation, no new Durable Object, no runtime behavior change for accepted V2.1 flows.
+
+### Delivered
+- `src/core/redact.js` — single redaction boundary (GitHub/AWS/Telegram/Slack/JWT tokens, Bearer schemes,
+  PEM blocks, `token=`/`secret=`/`api_key=` shapes, URL credentials, exact known secrets), bounded output,
+  idempotent, `redactValue` for structured audit events, `redactError` without stack, `secretsFromEnv`.
+- Migrated all five scattered implementations to it: `core/audit.js`, `core/incidents.js`,
+  `core/runtime-diagnostics.js`, `plugins/cloudflare/service.js`, `index.js` (`safeErrorMessage`).
+- `src/core/telegram-rate-limit.js` — per-chat FIFO queue, min interval, `retry_after`-aware 429 retry,
+  capped backoff, explicit `TelegramRateLimitError` on exhaustion, injectable clock/sleep.
+- `src/telegram.js` — provider errors now carry `error_code`/`parameters.retry_after`; optional
+  `rateLimiter` injection on `sendMessage`. Message text and existing contracts unchanged.
+- `test/fixtures/github/` — `ping.json`, `pull_request.opened.json`, `workflow_run.completed.failure.json`
+  plus anonymization rules; a test fails the build if a fixture ever contains token-like material.
+- `docs/SAFETY_BOUNDARIES.md` — API, ordering guarantees, call sites, deliberate limits.
+
+### TDD evidence (local, Node 20.20.2, `node --test test/*.test.js`)
+- Baseline before any change on `5d1c083d326db327cc3973a9d3adecc1d8092c91`: 64 files, 266/266 pass.
+- RED: `test/redact.test.js`, `test/telegram-rate-limit.test.js`, `test/github-webhook-fixtures.test.js`
+  failed with `ERR_MODULE_NOT_FOUND` for the two new modules (expected failure for missing implementation).
+- RED (client integration): 13 tests, 11 pass / 2 expected failures for 429 hint propagation and limiter injection.
+- GREEN: 309 tests, 309 pass, 0 fail / 0 skip (43 new tests across the three files).
+- CI has not run on this diff yet; deployment and owner-device evidence are separate gates.
+
+### Deliberate decision
+`OutboundRateLimiter` is wired into `TelegramClient` but **not enabled by default**. Turning per-chat
+pacing on changes latency of already-accepted V2.1 flows; phase 1a enables it together with the
+notification pipeline and its own acceptance evidence.
+
+### Status
+- LOCAL COMMITS ONLY — branch not pushed, no PR opened, no deploy, no owner acceptance.
+- Do not mark phase 0 / 0b accepted from local tests alone.
+
+## V3 Handbook vs live `main` — verified discrepancies (2026-12-09)
+Recorded because the handbook instructs: live code overrides the document, contradictions must be logged.
+1. Handbook says ~160 tests; live `main` has 64 test files / **266 tests**.
+2. Handbook says two Durable Objects; live `wrangler.jsonc` declares **five**
+   (`APPROVAL_REPLAY_GUARD`, `WORKSPACE_STORE`, `INCIDENT_STORE`, `AUTOMATION_STORE`, `KILL_SWITCH_STORE`).
+3. Handbook calls `bot-legacy.js` and `menu.js` dead code. They are **live**: `bot.js` extends
+   `bot-legacy.js`, which imports `menu.js` (`MenuManager`); `plugins/github/plugin.js` imports
+   `plugin-legacy.js`. Deletion requires a refactor, not a `rm`.
+4. Handbook says Repository Workspace Phase 1 is not production-accepted. Live memory + PR #54..#61
+   show the multi-file Workspace (Phase 2) accepted; the V3 phase-0 acceptance item is therefore moot.
+5. Incident Manager, Automation Engine, Kill Switch and CI/CD Control Plane already exist in `src/core/`
+   but have no dedicated handbook phase and are absent from the handbook roadmap ordering.
+6. The handbook is otherwise accurate on the gaps it targets: no GitHub webhook route, no
+   `X-Hub-Signature-256` verification, no delivery dedupe, no `ctx.waitUntil`, no Telegram 429 handling,
+   no central redaction (now fixed by 0b), no `docs/ARCHITECTURE.md`.
+
 ## Project Boundaries
 - Nexa Dev Bot is independent from Finora / Factor-easy unless an explicit adapter is added.
 - Do not mix other projects' Supabase/database state into Nexa by default.

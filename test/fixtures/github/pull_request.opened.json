@@ -1,0 +1,86 @@
+{
+  "action": "opened",
+  "number": 41,
+  "pull_request": {
+    "id": 1490000001,
+    "node_id": "PR_kwDOsample41",
+    "html_url": "https://github.com/octo-owner/sample-repo/pull/41",
+    "state": "open",
+    "locked": false,
+    "draft": false,
+    "title": "feat: add export endpoint",
+    "body": "Adds the CSV export endpoint.\n\nCloses #38",
+    "user": {
+      "login": "octo-contributor",
+      "id": 8100002,
+      "type": "User"
+    },
+    "created_at": "2026-11-04T08:22:10Z",
+    "updated_at": "2026-11-04T08:22:10Z",
+    "closed_at": null,
+    "merged_at": null,
+    "merge_commit_sha": null,
+    "head": {
+      "label": "octo-contributor:feat/export-endpoint",
+      "ref": "feat/export-endpoint",
+      "sha": "3f19a0c7d8b5e2146c9a7f0d3b8e5a1c6d2f4b90",
+      "user": {
+        "login": "octo-contributor",
+        "id": 8100002,
+        "type": "User"
+      },
+      "repo": {
+        "id": 810000002,
+        "name": "sample-repo",
+        "full_name": "octo-contributor/sample-repo",
+        "private": true
+      }
+    },
+    "base": {
+      "label": "octo-owner:main",
+      "ref": "main",
+      "sha": "5d1c083d326db327cc3973a9d3adecc1d8092c91",
+      "user": {
+        "login": "octo-owner",
+        "id": 8100000,
+        "type": "User"
+      },
+      "repo": {
+        "id": 810000001,
+        "name": "sample-repo",
+        "full_name": "octo-owner/sample-repo",
+        "private": true
+      }
+    },
+    "commits": 3,
+    "additions": 240,
+    "deletions": 12,
+    "changed_files": 6,
+    "requested_reviewers": [
+      {
+        "login": "octo-owner",
+        "id": 8100000,
+        "type": "User"
+      }
+    ]
+  },
+  "repository": {
+    "id": 810000001,
+    "node_id": "R_kgDOsample01",
+    "name": "sample-repo",
+    "full_name": "octo-owner/sample-repo",
+    "private": true,
+    "owner": {
+      "login": "octo-owner",
+      "id": 8100000,
+      "type": "User"
+    },
+    "html_url": "https://github.com/octo-owner/sample-repo",
+    "default_branch": "main"
+  },
+  "sender": {
+    "login": "octo-contributor",
+    "id": 8100002,
+    "type": "User"
+  }
+}

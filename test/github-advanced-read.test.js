@@ -60,6 +60,24 @@ test('GitHub Advanced reads expose job detail and bounded raw job logs', async (
   );
 });
 
+test('GitHub job logs redact configured secrets before trimming the log tail', async () => {
+  const configuredSecret = 'example-private-value-near-the-cut';
+  const rawLog = `test started\n${configuredSecret}\nFAIL`;
+  await withFetch(
+    async (url) => {
+      if (String(url).endsWith('/repositories/123')) return json(repo);
+      return new Response(rawLog);
+    },
+    async () => {
+      const service = new GitHubService('fixture-token', undefined, {
+        knownSecrets: [configuredSecret]
+      });
+      const log = await service.getWorkflowJobLog(123, 88, { maxChars: 15 });
+      assert.deepEqual(log, { text: '[REDACTED]\nFAIL', truncated: true });
+    }
+  );
+});
+
 test('GitHub Advanced reads list bounded workflow artifacts and branches', async () => {
   const calls = [];
   await withFetch(

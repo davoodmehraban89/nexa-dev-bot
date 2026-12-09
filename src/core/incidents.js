@@ -1,11 +1,8 @@
-const SECRET = /(token|secret|password|authorization|api[_-]?key)=?[^\s&]*/gi;
+import { redactText } from './redact.js';
+
+const QUERY = /https?:\/\/[^\s?]+\?[^\s]*/gi;
 export const redactIncidentText = (value) =>
-  String(value ?? '')
-    .replace(SECRET, '$1=[REDACTED]')
-    .replace(
-      /https?:\/\/[^\s?]+\?[^\s]*/gi,
-      (m) => m.split('?')[0] + '?[REDACTED]'
-    );
+  redactText(value).replace(QUERY, (url) => url.split('?')[0] + '?[REDACTED]');
 export const incidentFingerprint = ({
   provider = '',
   repo = '',

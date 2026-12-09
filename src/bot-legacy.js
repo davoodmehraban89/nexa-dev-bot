@@ -9,6 +9,7 @@ import { DurableApprovalReplayStore } from './core/durable-replay-store.js';
 import { DurableWorkspaceStoreClient } from './core/workspace-store.js';
 import { interceptTelegramSecretMessage } from './core/telegram-secret-guard.js';
 import { AuditLogger } from './core/audit.js';
+import { secretsFromEnv } from './core/redact.js';
 import { PluginRouter } from './core/router.js';
 import {
   buildApprovedActionFailedView,
@@ -118,7 +119,8 @@ export class NexaDevBot {
     this.telegram = new TelegramClient(env.TELEGRAM_BOT_TOKEN || '');
     this.github = new GitHubService(
       env.GITHUB_TOKEN || '',
-      env.GITHUB_OWNER || 'davoodmehraban89'
+      env.GITHUB_OWNER || 'davoodmehraban89',
+      { knownSecrets: secretsFromEnv(env) }
     );
     this.menu = new MenuManager(this.github);
     this.replayStore = new DurableApprovalReplayStore({

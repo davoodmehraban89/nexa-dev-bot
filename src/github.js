@@ -1,4 +1,5 @@
 import { DEFAULT_CONFIG } from './config.js';
+import { redactText } from './core/redact.js';
 
 const clampPage = (value) => Math.max(1, Math.min(100, Number(value) || 1));
 const clampPerPage = (value, fallback = 10) =>
@@ -50,7 +51,12 @@ const decodeBase64Utf8 = (value) => {
 };
 
 export class GitHubService {
-  constructor(token = '', owner = DEFAULT_CONFIG.defaultOwner) {
+  constructor(
+    token = '',
+    owner = DEFAULT_CONFIG.defaultOwner,
+    { knownSecrets = [] } = {}
+  ) {
+    this.knownSecrets = [token, ...knownSecrets];
     this.token = token;
     this.owner = owner;
     this.baseUrl = 'https://api.github.com';
@@ -109,17 +115,20 @@ export class GitHubService {
     return includeHeaders ? { data: parsed, headers: res.headers } : parsed;
   }
   async requestText(url, label, { maxChars = 12000 } = {}) {
-    const res = await fetch(url, { method: 'GET', headers: this.getHeaders() });
-    const raw = await res.text();
-    if (!res.ok) {
-      const detail = raw ? ` ${raw.slice(0, 240)}` : '';
-      throw new Error(`${label} failed: ${res.status}${detail}`);
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: this.getHeaders()
+    });
+    const text = redactText(await response.text(), {
+      knownSecrets: this.knownSecrets,
+      maxLength: Infinity
+    });
+    if (!response.ok) {
+      const detail = text ? ` ${text.slice(0, 240)}` : '';
+      throw new Error(`${label} failed: ${response.status}${detail}`);
     }
     const limit = Math.max(1, Math.min(20000, Number(maxChars) || 12000));
-    return {
-      text: raw.length > limit ? raw.slice(-limit) : raw,
-      truncated: raw.length > limit
-    };
+    return { text: text.slice(-limit), truncated: text.length > limit };
   }
   repoUrl(repo, suffix = '') {
     return `${this.baseUrl}/repos/${encodeURIComponent(this.owner)}/${encodeURIComponent(repo)}${suffix}`;

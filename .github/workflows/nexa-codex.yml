@@ -1,0 +1,68 @@
+name: Nexa Codex task
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Task for Codex
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  codex:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the selected revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Prepare the Codex prompt
+        env:
+          NEXA_TASK: ${{ inputs.task }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/nexa-codex-result"
+          {
+            printf '%s\n\n' 'Work on the requested task in the checked-out repository. Make the changes in the local workspace, run applicable checks, and summarize the result and test outcomes. Leave publishing, commits, pushes, and deployment to the repository owner.'
+            printf '%s\n' "$NEXA_TASK"
+          } > "$RUNNER_TEMP/nexa-codex-prompt.md"
+
+      - name: Check that the OpenAI API key is configured
+        env:
+          NEXA_OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        shell: bash
+        run: |
+          if [[ -z "$NEXA_OPENAI_API_KEY" ]]; then
+            echo "::error::Set the OPENAI_API_KEY repository secret before running this workflow."
+            exit 1
+          fi
+
+      - name: Run Codex
+        uses: openai/codex-action@7c536bb5d85a1862fb9196883f1e73ac7f857114 # v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          permission-profile: ':workspace'
+          prompt-file: ${{ runner.temp }}/nexa-codex-prompt.md
+          output-file: ${{ runner.temp }}/nexa-codex-result/report.md
+
+      - name: Export the proposed changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add --intent-to-add --all
+          git diff --binary --no-ext-diff "$GITHUB_SHA" -- > "$RUNNER_TEMP/nexa-codex-result/changes.patch"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/nexa-codex-result/base-sha.txt"
+
+      - name: Upload the report and patch
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: nexa-codex-result
+          path: ${{ runner.temp }}/nexa-codex-result/
+          if-no-files-found: error
+          retention-days: 7

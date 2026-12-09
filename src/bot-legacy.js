@@ -59,6 +59,8 @@ function approvalSourceCallback(payload = {}) {
     return `wscommit:${repoId}:${intentId}`;
   }
 
+  if (payload.actionId === 'github.codex.dispatch') return 'codex:dispatch';
+
   const runId = payload.input?.runId;
   if (!Number.isSafeInteger(Number(runId))) throw new Error('Approval input is invalid');
   if (payload.actionId === 'github.workflow.dispatch') return `dispatchwf:${repoId}:${runId}`;
@@ -182,7 +184,10 @@ export class NexaDevBot {
           routed = await this.router.dispatchCallback(sourceCallback, {
             isOwner: true,
             ownerId: String(ownerId),
-            approved: true
+            approved: true,
+            ...(payload.actionId === 'github.codex.dispatch' && message.chat.type === 'private'
+              ? { codexTask: payload.input }
+              : {})
           });
           if (!routed || routed.requiresApproval || routed.denied) throw new Error('Approved action could not be dispatched');
         } catch (error) {
@@ -269,11 +274,48 @@ export class NexaDevBot {
     }
   }
 
+  async handleCodexCommand(message, text) {
+    const ownerId = String(message.from?.id ?? '');
+    const chatId = message.chat.id;
+    if (!ownerId || ownerId !== String(this.env.OWNER_TELEGRAM_ID ?? '')) {
+      return { ok: true, ignored: true };
+    }
+    const reply = async (ok, text, markup) => ({
+      ok, res: await this.telegram.sendMessage(chatId, text, markup)
+    });
+    if (message.chat.type !== 'private') return reply(false, 'دستور Codex را در چت خصوصی ربات بفرستید.');
+
+    const match = text.match(/^\/codex\s+([\w.-]+\/[\w.-]+)\s+([\s\S]+)$/);
+    if (!match || match[2].length > 2000) {
+      return reply(false, 'فرمت درخواست <code>/codex owner/repo شرح کار</code> (حداکثر ۲۰۰۰ کاراکتر).');
+    }
+
+    const [, fullName, task] = match;
+    let view;
+    try {
+      if (!this.replayStore.isConfigured()) throw new Error('Durable approval storage is not configured');
+      const repo = await this.github.getRepository(fullName);
+      const token = await this.approvals.issue({
+        ownerId, pluginId: 'github', actionId: 'github.codex.dispatch', risk: 'WRITE',
+        input: { repoId: Number(repo.id), ref: repo.defaultBranch, task }
+      });
+      view = approvalView({ label: `اجرای Codex روی ${escapeHtml(repo.fullName)} (${escapeHtml(repo.defaultBranch)})`, token });
+      view.text += `\n\n${escapeHtml(task)}\n\nدر مخزن عمومی، شرح کار و خروجی Actions را عمومی فرض کنید.`;
+    } catch (error) {
+      return reply(false, `⚠️ درخواست Codex آماده نشد.\n${escapeHtml(error.message)}`);
+    }
+    return reply(true, view.text, view.reply_markup);
+  }
+
   async handleMessage(message) {
     const chatId = message.chat?.id;
     const rawText = typeof message.text === 'string' ? message.text : '';
     const text = rawText.trim();
     if (!chatId) return { ok: false, error: 'Missing chat_id' };
+
+    if (/^\/codex(?:\s|$)/.test(text)) {
+      return this.handleCodexCommand(message, text);
+    }
 
     if (text === '/start' || text === '/menu' || text.startsWith('/start')) {
       const quickMenuRes = await this.telegram.sendMessage(

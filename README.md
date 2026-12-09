@@ -158,3 +158,16 @@ npm start
 - Source، Draft، Secret و Signed Approval token نباید وارد Audit log یا diagnostics شوند.
 - Public `/status` فقط health حداقلی می‌دهد؛ جزئیات عملیاتی متعلق به Telegram owner-only است.
 - Production، Preview و Durable state آزمایشی باید از هم تفکیک بمانند.
+## اجرای تسک Codex از تلگرام
+
+۱. فایل [Workflow Codex](.github/workflows/nexa-codex.yml) را روی شاخهٔ پیش‌فرض هر مخزن هدف قرار دهید. در تنظیمات همان مخزن، `OPENAI_API_KEY` را به‌عنوان **GitHub Actions secret** با دسترسی و اعتبار API لازم ثبت کنید. توکن GitHub ربات برای مخزن هدف به **Actions: Read and write** نیاز دارد.
+
+۲. پس از استقرار نسخهٔ جدید Worker، مالک ربات می‌تواند در چت خصوصی کاری مثل نمونهٔ زیر ثبت کند و دکمهٔ «تأیید و اجرا» را بزند.
+
+```text
+/codex davoodmehraban89/nexa-dev-bot برای خطای ارسال پیام تلگرام تست اضافه کن
+```
+
+۳. پاسخ ربات لینک اجرای Actions را می‌دهد. پس از اجرای موفق، از بخش **Artifacts** بستهٔ `nexa-codex-result` را بگیرید. این بسته شامل گزارش `report.md`، تغییرات پیشنهادی `changes.patch` و شناسهٔ کامیت پایه `base-sha.txt` است. پیش از اعمال Patch، تغییرات را مرور کنید و آن را روی شاخهٔ کاری ساخته‌شده از همان کامیت با `git apply --check changes.patch` بررسی کنید.
+
+Codex در فضای موقت GitHub Actions اجرا می‌شود و توکن Workflow فقط دسترسی خواندن دارد. در مخازن عمومی، شرح کار، لاگ و Artifact را عمومی فرض کنید. اطلاعات محرمانه را در متن فرمان قرار ندهید. خروجی اجرا هفت روز نگهداری می‌شود.

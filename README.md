@@ -158,3 +158,6 @@ npm start
 - Source، Draft، Secret و Signed Approval token نباید وارد Audit log یا diagnostics شوند.
 - Public `/status` فقط health حداقلی می‌دهد؛ جزئیات عملیاتی متعلق به Telegram owner-only است.
 - Production، Preview و Durable state آزمایشی باید از هم تفکیک بمانند.
+## برنامهٔ Nexa Dev V3
+
+برای شروع کار ایجنت، [راهنمای شروع V3](docs/v3/START.md) را بخوانید. [کتابچهٔ اجرایی](docs/v3/HANDBOOK.md) نقشهٔ تحویل را توضیح می‌دهد و [نمونهٔ Nexa Studio](docs/v3/studio-preview.html) با باز کردن فایل HTML در مرورگر قابل امتحان است.

@@ -8,6 +8,13 @@
 5. Deploy only that verified SHA through the repository deployment workflow.
 6. Verify production runtime independently before acceptance.
 
+Use the GitHub Actions workflow as the production deployment path. Before approving a
+merge to `main`, confirm that Cloudflare Workers Builds has no second production deploy
+trigger for that branch. Keep the Cloudflare status credentials provisioned on the Worker.
+The workflow builds Studio assets and performs one SHA-tagged deploy while preserving
+existing bindings. Rotate runtime credentials separately because Wrangler `secret put`
+can create and activate a deployment.
+
 ## Runtime incident path
 Treat failed CI/deploy, provider errors, Worker runtime degradation, approval/replay failures, and GitHub/Cloudflare evidence mismatch as explicit failures. Preserve bounded non-secret evidence: exact SHA, workflow/run/job IDs, deployment/version IDs, action ID, outcome and timestamp. Never persist tokens, secret values, source/draft bodies or signed approval callbacks.
 

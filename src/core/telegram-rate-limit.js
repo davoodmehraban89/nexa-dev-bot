@@ -17,8 +17,11 @@ const DEFAULT_MAX_DELAY_MS = 30_000;
 
 export class TelegramRateLimitError extends Error {
   constructor({ attempts, retryAfterSeconds = null, cause = null } = {}) {
-    const wait = retryAfterSeconds === null ? '' : ` retry after ${retryAfterSeconds}s`;
-    super(`Telegram rate limit: send failed after ${attempts} attempt(s);${wait || ' no retry hint'}`);
+    const wait =
+      retryAfterSeconds === null ? '' : ` retry after ${retryAfterSeconds}s`;
+    super(
+      `Telegram rate limit: send failed after ${attempts} attempt(s);${wait || ' no retry hint'}`
+    );
     this.name = 'TelegramRateLimitError';
     this.code = 'telegram_rate_limited';
     this.attempts = attempts;
@@ -29,7 +32,9 @@ export class TelegramRateLimitError extends Error {
 
 function firstNumber(error, keys) {
   for (const key of keys) {
-    const raw = key.split('.').reduce((value, part) => (value == null ? value : value[part]), error);
+    const raw = key
+      .split('.')
+      .reduce((value, part) => (value == null ? value : value[part]), error);
     if (raw === undefined || raw === null || raw === '') continue;
     const value = Number(raw);
     if (Number.isFinite(value) && value >= 0) return value;
@@ -39,7 +44,12 @@ function firstNumber(error, keys) {
 
 /** The retry hint Telegram provided, in seconds, or null when there is none. */
 export function extractRetryAfter(error) {
-  const value = firstNumber(error, ['retry_after', 'retryAfterSeconds', 'retry_after_seconds', 'parameters.retry_after']);
+  const value = firstNumber(error, [
+    'retry_after',
+    'retryAfterSeconds',
+    'retry_after_seconds',
+    'parameters.retry_after'
+  ]);
   return value === undefined ? null : value;
 }
 
@@ -50,7 +60,7 @@ export function isRateLimitError(error) {
   return extractRetryAfter(error) !== null;
 }
 
-const defaultSleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class OutboundRateLimiter {
   constructor({
@@ -61,10 +71,20 @@ export class OutboundRateLimiter {
     now = () => Date.now(),
     sleep = defaultSleep
   } = {}) {
-    this.minIntervalMs = Number(minIntervalMs) >= 0 ? Number(minIntervalMs) : DEFAULT_MIN_INTERVAL_MS;
-    this.maxRetries = Number.isInteger(maxRetries) && maxRetries >= 0 ? maxRetries : DEFAULT_MAX_RETRIES;
-    this.backoffBaseMs = Number(backoffBaseMs) > 0 ? Number(backoffBaseMs) : DEFAULT_BACKOFF_BASE_MS;
-    this.maxDelayMs = Number(maxDelayMs) > 0 ? Number(maxDelayMs) : DEFAULT_MAX_DELAY_MS;
+    this.minIntervalMs =
+      Number(minIntervalMs) >= 0
+        ? Number(minIntervalMs)
+        : DEFAULT_MIN_INTERVAL_MS;
+    this.maxRetries =
+      Number.isInteger(maxRetries) && maxRetries >= 0
+        ? maxRetries
+        : DEFAULT_MAX_RETRIES;
+    this.backoffBaseMs =
+      Number(backoffBaseMs) > 0
+        ? Number(backoffBaseMs)
+        : DEFAULT_BACKOFF_BASE_MS;
+    this.maxDelayMs =
+      Number(maxDelayMs) > 0 ? Number(maxDelayMs) : DEFAULT_MAX_DELAY_MS;
     this.now = now;
     this.sleep = sleep;
     this.tails = new Map();
@@ -73,11 +93,21 @@ export class OutboundRateLimiter {
 
   /** Queue a send for one chat. Resolves with the task result, never fakes one. */
   schedule(chatKey, task) {
-    if (typeof task !== 'function') return Promise.reject(new Error('Rate limiter task must be a function'));
+    if (typeof task !== 'function')
+      return Promise.reject(new Error('Rate limiter task must be a function'));
     const key = String(chatKey ?? '');
     const previous = this.tails.get(key) || Promise.resolve();
-    const run = previous.then(() => this.#run(key, task), () => this.#run(key, task));
-    this.tails.set(key, run.then(() => undefined, () => undefined));
+    const run = previous.then(
+      () => this.#run(key, task),
+      () => this.#run(key, task)
+    );
+    this.tails.set(
+      key,
+      run.then(
+        () => undefined,
+        () => undefined
+      )
+    );
     return run;
   }
 
@@ -109,10 +139,15 @@ export class OutboundRateLimiter {
 
         const retryAfterSeconds = extractRetryAfter(error);
         if (attempt >= this.maxRetries) {
-          throw new TelegramRateLimitError({ attempts: attempt + 1, retryAfterSeconds, cause: error });
+          throw new TelegramRateLimitError({
+            attempts: attempt + 1,
+            retryAfterSeconds,
+            cause: error
+          });
         }
 
-        const hinted = retryAfterSeconds === null ? 0 : retryAfterSeconds * 1000;
+        const hinted =
+          retryAfterSeconds === null ? 0 : retryAfterSeconds * 1000;
         const backoff = this.backoffBaseMs * 2 ** attempt;
         const delay = Math.min(this.maxDelayMs, hinted || backoff);
         await this.sleep(delay);

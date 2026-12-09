@@ -16,14 +16,16 @@ const AUTH_SCHEMES = /^(?:bearer|basic|digest|negotiate|token|apikey)$/i;
 const PATTERNS = [
   {
     // PEM private key blocks: header, body and footer disappear together.
-    pattern: /-----BEGIN[^-]{0,60}PRIVATE KEY-----[\s\S]*?-----END[^-]{0,60}PRIVATE KEY-----/g,
+    pattern:
+      /-----BEGIN[^-]{0,60}PRIVATE KEY-----[\s\S]*?-----END[^-]{0,60}PRIVATE KEY-----/g,
     replace: () => REDACTED
   },
   {
     // Sensitive key/value pairs in query strings, env dumps and headers.
     // A scheme keyword (Bearer/Basic/...) is preserved so the next rule can
     // redact the credential that follows it.
-    pattern: /\b(access[_-]?token|refresh[_-]?token|id[_-]?token|api[_-]?key|access[_-]?key|private[_-]?key|client[_-]?secret|secret|token|password|passwd|authorization)\b(\s*[=:]\s*)("[^"]*"|'[^']*'|[^\s&,;"']+)/gi,
+    pattern:
+      /\b(access[_-]?token|refresh[_-]?token|id[_-]?token|api[_-]?key|access[_-]?key|private[_-]?key|client[_-]?secret|secret|token|password|passwd|authorization)\b(\s*[=:]\s*)("[^"]*"|'[^']*'|[^\s&,;"']+)/gi,
     replace: (match, key, separator, value) => {
       const unquoted = value.replace(/^["']|["']$/g, '');
       if (AUTH_SCHEMES.test(unquoted)) return match;
@@ -67,9 +69,10 @@ const PATTERNS = [
   }
 ];
 
-const normalizeSecrets = secrets => (Array.isArray(secrets) ? secrets : [secrets])
-  .map(secret => String(secret ?? ''))
-  .filter(secret => secret.length > 0);
+const normalizeSecrets = (secrets) =>
+  (Array.isArray(secrets) ? secrets : [secrets])
+    .map((secret) => String(secret ?? ''))
+    .filter((secret) => secret.length > 0);
 
 function applyKnownSecrets(text, knownSecrets) {
   let result = text;
@@ -85,7 +88,10 @@ function applyKnownSecrets(text, knownSecrets) {
  * secret values, and only then is the result bounded — a truncated tail can
  * therefore never expose a partially matched credential.
  */
-export function redactText(value, { knownSecrets = [], maxLength = DEFAULT_MAX_LENGTH } = {}) {
+export function redactText(
+  value,
+  { knownSecrets = [], maxLength = DEFAULT_MAX_LENGTH } = {}
+) {
   let text = String(value ?? '');
   if (!text) return '';
 
@@ -109,11 +115,15 @@ export function redactText(value, { knownSecrets = [], maxLength = DEFAULT_MAX_L
  */
 export function redactValue(value, options = {}) {
   if (typeof value === 'string') return redactText(value, options);
-  if (Array.isArray(value)) return value.map(item => redactValue(item, options));
+  if (Array.isArray(value))
+    return value.map((item) => redactValue(item, options));
   if (value instanceof Date) return value;
   if (value && typeof value === 'object') {
     return Object.fromEntries(
-      Object.entries(value).map(([key, nested]) => [key, redactValue(nested, options)])
+      Object.entries(value).map(([key, nested]) => [
+        key,
+        redactValue(nested, options)
+      ])
     );
   }
   return value;
@@ -124,7 +134,10 @@ export function redactValue(value, options = {}) {
  * intentionally dropped: it is the most common accidental secret carrier and it
  * is never useful in a Telegram message or an audit record.
  */
-export function redactError(error, { knownSecrets = [], maxLength = 500 } = {}) {
+export function redactError(
+  error,
+  { knownSecrets = [], maxLength = 500 } = {}
+) {
   const message = error?.message ? String(error.message) : 'Unknown error';
   return {
     name: String(error?.name || 'Error'),
@@ -142,5 +155,7 @@ export function secretsFromEnv(env = {}) {
     env.CLOUDFLARE_API_TOKEN,
     env.APPROVAL_SIGNING_SECRET,
     env.DESTRUCTIVE_TOTP_SECRET
-  ].map(value => String(value ?? '')).filter(Boolean);
+  ]
+    .map((value) => String(value ?? ''))
+    .filter(Boolean);
 }

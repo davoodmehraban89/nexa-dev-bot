@@ -1,11 +1,10 @@
 import { redactValue } from './redact.js';
 
-// Audit records are the last line of defence: every string that reaches a sink
-// passes through the central redaction boundary, not just the configured secrets.
 export class AuditLogger {
   constructor({ secrets = [], sink } = {}) {
-    this.secrets = secrets.map(value => String(value || '')).filter(Boolean);
-    this.sink = sink || (event => console.log('nexa_audit', JSON.stringify(event)));
+    this.secrets = secrets.map((value) => String(value || '')).filter(Boolean);
+    this.sink =
+      sink || ((event) => console.log('nexa_audit', JSON.stringify(event)));
   }
 
   log(event) {

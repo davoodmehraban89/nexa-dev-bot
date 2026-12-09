@@ -6,13 +6,26 @@ import { dirname, join } from 'node:path';
 
 import { redactText } from '../src/core/redact.js';
 
-const FIXTURE_DIR = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'github');
-const load = name => JSON.parse(readFileSync(join(FIXTURE_DIR, name), 'utf8'));
-const fixtureNames = readdirSync(FIXTURE_DIR).filter(name => name.endsWith('.json'));
+const FIXTURE_DIR = join(
+  dirname(fileURLToPath(import.meta.url)),
+  'fixtures',
+  'github'
+);
+const load = (name) =>
+  JSON.parse(readFileSync(join(FIXTURE_DIR, name), 'utf8'));
+const fixtureNames = readdirSync(FIXTURE_DIR).filter((name) =>
+  name.endsWith('.json')
+);
 
 test('webhook fixture folder is discoverable and documented', () => {
-  assert.ok(fixtureNames.length >= 3, `expected at least 3 fixtures, found ${fixtureNames.length}`);
-  assert.ok(readdirSync(FIXTURE_DIR).includes('README.md'), 'fixture folder must document the anonymization rules');
+  assert.ok(
+    fixtureNames.length >= 3,
+    `expected at least 3 fixtures, found ${fixtureNames.length}`
+  );
+  assert.ok(
+    readdirSync(FIXTURE_DIR).includes('README.md'),
+    'fixture folder must document the anonymization rules'
+  );
 });
 
 for (const name of fixtureNames) {
@@ -28,16 +41,32 @@ for (const name of fixtureNames) {
 
   test(`fixture ${name} is anonymized and contains no credential material`, () => {
     const raw = readFileSync(join(FIXTURE_DIR, name), 'utf8');
-    assert.equal(redactText(raw), raw, 'a fixture must never contain a token-like string');
+    assert.equal(
+      redactText(raw),
+      raw,
+      'a fixture must never contain a token-like string'
+    );
 
     const payload = load(name);
     assert.equal(payload.repository.owner.login, 'octo-owner');
     assert.equal(payload.repository.full_name, 'octo-owner/sample-repo');
-    assert.doesNotMatch(raw, /@(?!example\.test)[a-z0-9.-]+\.[a-z]{2,}/i, 'all emails and hosts must use example.test');
-    assert.doesNotMatch(raw, /davood|mehraban/i, 'real owner identifiers must not appear');
+    assert.doesNotMatch(
+      raw,
+      /@(?!example\.test)[a-z0-9.-]+\.[a-z]{2,}/i,
+      'all emails and hosts must use example.test'
+    );
+    assert.doesNotMatch(
+      raw,
+      /davood|mehraban/i,
+      'real owner identifiers must not appear'
+    );
 
     if (payload.hook?.config) {
-      assert.equal(Object.hasOwn(payload.hook.config, 'secret'), false, 'hook config must never store the webhook secret');
+      assert.equal(
+        Object.hasOwn(payload.hook.config, 'secret'),
+        false,
+        'hook config must never store the webhook secret'
+      );
     }
   });
 }
@@ -47,8 +76,18 @@ test('ping fixture exposes the subscribed event list used by Connect Repo', () =
 
   assert.equal(typeof payload.zen, 'string');
   assert.ok(Array.isArray(payload.hook.events));
-  for (const event of ['workflow_run', 'pull_request', 'issues', 'release', 'dependabot_alert', 'secret_scanning_alert']) {
-    assert.ok(payload.hook.events.includes(event), `ping hook events must include ${event}`);
+  for (const event of [
+    'workflow_run',
+    'pull_request',
+    'issues',
+    'release',
+    'dependabot_alert',
+    'secret_scanning_alert'
+  ]) {
+    assert.ok(
+      payload.hook.events.includes(event),
+      `ping hook events must include ${event}`
+    );
   }
   assert.equal(payload.hook.config.content_type, 'json');
 });

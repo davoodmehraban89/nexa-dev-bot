@@ -13,26 +13,38 @@ function fakeTimers({ start = 1_000 } = {}) {
   return {
     sleeps,
     now: () => current,
-    sleep: async ms => {
+    sleep: async (ms) => {
       sleeps.push(ms);
       current += ms;
     },
-    advance: ms => { current += ms; }
+    advance: (ms) => {
+      current += ms;
+    }
   };
 }
 
 test('extractRetryAfter understands Telegram 429 payload shapes and returns null otherwise', () => {
-  assert.equal(extractRetryAfter({ error_code: 429, parameters: { retry_after: 3 } }), 3);
+  assert.equal(
+    extractRetryAfter({ error_code: 429, parameters: { retry_after: 3 } }),
+    3
+  );
   assert.equal(extractRetryAfter({ status: 429, retry_after: 7 }), 7);
   assert.equal(extractRetryAfter({ retryAfterSeconds: 5 }), 5);
-  assert.equal(extractRetryAfter({ error_code: 400, description: 'Bad Request' }), null);
+  assert.equal(
+    extractRetryAfter({ error_code: 400, description: 'Bad Request' }),
+    null
+  );
   assert.equal(extractRetryAfter(new Error('boom')), null);
   assert.equal(extractRetryAfter(null), null);
 });
 
 test('a single send runs immediately without waiting', async () => {
   const timers = fakeTimers();
-  const limiter = new OutboundRateLimiter({ minIntervalMs: 1000, now: timers.now, sleep: timers.sleep });
+  const limiter = new OutboundRateLimiter({
+    minIntervalMs: 1000,
+    now: timers.now,
+    sleep: timers.sleep
+  });
 
   const result = await limiter.schedule('chat-1', async () => 'sent');
 
@@ -42,11 +54,19 @@ test('a single send runs immediately without waiting', async () => {
 
 test('two sends to the same chat are spaced by the minimum interval', async () => {
   const timers = fakeTimers();
-  const limiter = new OutboundRateLimiter({ minIntervalMs: 1000, now: timers.now, sleep: timers.sleep });
+  const limiter = new OutboundRateLimiter({
+    minIntervalMs: 1000,
+    now: timers.now,
+    sleep: timers.sleep
+  });
   const order = [];
 
-  await limiter.schedule('chat-1', async () => { order.push('first'); });
-  await limiter.schedule('chat-1', async () => { order.push('second'); });
+  await limiter.schedule('chat-1', async () => {
+    order.push('first');
+  });
+  await limiter.schedule('chat-1', async () => {
+    order.push('second');
+  });
 
   assert.deepEqual(order, ['first', 'second']);
   assert.deepEqual(timers.sleeps, [1000]);
@@ -54,7 +74,11 @@ test('two sends to the same chat are spaced by the minimum interval', async () =
 
 test('different chats are not serialized against each other', async () => {
   const timers = fakeTimers();
-  const limiter = new OutboundRateLimiter({ minIntervalMs: 1000, now: timers.now, sleep: timers.sleep });
+  const limiter = new OutboundRateLimiter({
+    minIntervalMs: 1000,
+    now: timers.now,
+    sleep: timers.sleep
+  });
 
   await Promise.all([
     limiter.schedule('chat-1', async () => 'a'),
@@ -66,10 +90,21 @@ test('different chats are not serialized against each other', async () => {
 
 test('same-chat tasks keep FIFO order even when callers do not await', async () => {
   const timers = fakeTimers();
-  const limiter = new OutboundRateLimiter({ minIntervalMs: 0, now: timers.now, sleep: timers.sleep });
+  const limiter = new OutboundRateLimiter({
+    minIntervalMs: 0,
+    now: timers.now,
+    sleep: timers.sleep
+  });
   const order = [];
-  const slow = async () => { await Promise.resolve(); order.push('first'); return 1; };
-  const fast = async () => { order.push('second'); return 2; };
+  const slow = async () => {
+    await Promise.resolve();
+    order.push('first');
+    return 1;
+  };
+  const fast = async () => {
+    order.push('second');
+    return 2;
+  };
 
   const all = Promise.all([
     limiter.schedule('chat-1', slow),
@@ -82,7 +117,12 @@ test('same-chat tasks keep FIFO order even when callers do not await', async () 
 
 test('honors retry_after on 429 and then succeeds', async () => {
   const timers = fakeTimers();
-  const limiter = new OutboundRateLimiter({ minIntervalMs: 0, maxRetries: 3, now: timers.now, sleep: timers.sleep });
+  const limiter = new OutboundRateLimiter({
+    minIntervalMs: 0,
+    maxRetries: 3,
+    now: timers.now,
+    sleep: timers.sleep
+  });
   let attempts = 0;
 
   const result = await limiter.schedule('chat-1', async () => {
@@ -103,12 +143,19 @@ test('honors retry_after on 429 and then succeeds', async () => {
 
 test('uses exponential backoff when a 429 has no retry_after hint', async () => {
   const timers = fakeTimers();
-  const limiter = new OutboundRateLimiter({ minIntervalMs: 0, maxRetries: 2, backoffBaseMs: 500, now: timers.now, sleep: timers.sleep });
+  const limiter = new OutboundRateLimiter({
+    minIntervalMs: 0,
+    maxRetries: 2,
+    backoffBaseMs: 500,
+    now: timers.now,
+    sleep: timers.sleep
+  });
   let attempts = 0;
 
   await limiter.schedule('chat-1', async () => {
     attempts += 1;
-    if (attempts === 1) throw Object.assign(new Error('Too Many Requests'), { error_code: 429 });
+    if (attempts === 1)
+      throw Object.assign(new Error('Too Many Requests'), { error_code: 429 });
     return 'ok';
   });
 
@@ -118,18 +165,24 @@ test('uses exponential backoff when a 429 has no retry_after hint', async () => 
 
 test('never fabricates success when retries are exhausted', async () => {
   const timers = fakeTimers();
-  const limiter = new OutboundRateLimiter({ minIntervalMs: 0, maxRetries: 2, now: timers.now, sleep: timers.sleep });
+  const limiter = new OutboundRateLimiter({
+    minIntervalMs: 0,
+    maxRetries: 2,
+    now: timers.now,
+    sleep: timers.sleep
+  });
   let attempts = 0;
 
   await assert.rejects(
-    () => limiter.schedule('chat-1', async () => {
-      attempts += 1;
-      const error = new Error('Too Many Requests');
-      error.error_code = 429;
-      error.parameters = { retry_after: 1 };
-      throw error;
-    }),
-    error => {
+    () =>
+      limiter.schedule('chat-1', async () => {
+        attempts += 1;
+        const error = new Error('Too Many Requests');
+        error.error_code = 429;
+        error.parameters = { retry_after: 1 };
+        throw error;
+      }),
+    (error) => {
       assert.ok(error instanceof TelegramRateLimitError);
       assert.equal(error.code, 'telegram_rate_limited');
       assert.equal(error.retryAfterSeconds, 1);
@@ -143,14 +196,20 @@ test('never fabricates success when retries are exhausted', async () => {
 
 test('non rate-limit provider errors propagate immediately without retry', async () => {
   const timers = fakeTimers();
-  const limiter = new OutboundRateLimiter({ minIntervalMs: 0, maxRetries: 3, now: timers.now, sleep: timers.sleep });
+  const limiter = new OutboundRateLimiter({
+    minIntervalMs: 0,
+    maxRetries: 3,
+    now: timers.now,
+    sleep: timers.sleep
+  });
   let attempts = 0;
 
   await assert.rejects(
-    () => limiter.schedule('chat-1', async () => {
-      attempts += 1;
-      throw new Error('Bad Request: chat not found');
-    }),
+    () =>
+      limiter.schedule('chat-1', async () => {
+        attempts += 1;
+        throw new Error('Bad Request: chat not found');
+      }),
     /chat not found/
   );
 
@@ -160,9 +219,17 @@ test('non rate-limit provider errors propagate immediately without retry', async
 
 test('a failed send does not block later sends to the same chat', async () => {
   const timers = fakeTimers();
-  const limiter = new OutboundRateLimiter({ minIntervalMs: 0, now: timers.now, sleep: timers.sleep });
+  const limiter = new OutboundRateLimiter({
+    minIntervalMs: 0,
+    now: timers.now,
+    sleep: timers.sleep
+  });
 
-  await assert.rejects(() => limiter.schedule('chat-1', async () => { throw new Error('Bad Request'); }));
+  await assert.rejects(() =>
+    limiter.schedule('chat-1', async () => {
+      throw new Error('Bad Request');
+    })
+  );
   const result = await limiter.schedule('chat-1', async () => 'next ok');
 
   assert.equal(result, 'next ok');
@@ -170,7 +237,13 @@ test('a failed send does not block later sends to the same chat', async () => {
 
 test('caps the wait so a hostile retry_after cannot stall the queue forever', async () => {
   const timers = fakeTimers();
-  const limiter = new OutboundRateLimiter({ minIntervalMs: 0, maxRetries: 1, maxDelayMs: 5000, now: timers.now, sleep: timers.sleep });
+  const limiter = new OutboundRateLimiter({
+    minIntervalMs: 0,
+    maxRetries: 1,
+    maxDelayMs: 5000,
+    now: timers.now,
+    sleep: timers.sleep
+  });
   let attempts = 0;
 
   await limiter.schedule('chat-1', async () => {
@@ -190,16 +263,26 @@ test('caps the wait so a hostile retry_after cannot stall the queue forever', as
 test('TelegramClient surfaces 429 retry hints so the limiter can honour them', async () => {
   const { TelegramClient } = await import('../src/telegram.js');
   const client = new TelegramClient('token', {
-    fetch: async () => new Response(
-      JSON.stringify({ ok: false, error_code: 429, description: 'Too Many Requests: retry after 4', parameters: { retry_after: 4 } }),
-      { status: 429, headers: { 'Content-Type': 'application/json' } }
-    )
+    fetch: async () =>
+      new Response(
+        JSON.stringify({
+          ok: false,
+          error_code: 429,
+          description: 'Too Many Requests: retry after 4',
+          parameters: { retry_after: 4 }
+        }),
+        { status: 429, headers: { 'Content-Type': 'application/json' } }
+      )
   });
 
   await assert.rejects(
     () => client.callApi('sendMessage', { chat_id: 1, text: 'x' }),
-    error => {
-      assert.equal(extractRetryAfter(error), 4, 'retry_after must survive the client error boundary');
+    (error) => {
+      assert.equal(
+        extractRetryAfter(error),
+        4,
+        'retry_after must survive the client error boundary'
+      );
       return true;
     }
   );
@@ -208,16 +291,23 @@ test('TelegramClient surfaces 429 retry hints so the limiter can honour them', a
 test('TelegramClient routes sends through an injected limiter without changing the message contract', async () => {
   const { TelegramClient } = await import('../src/telegram.js');
   const timers = fakeTimers();
-  const limiter = new OutboundRateLimiter({ minIntervalMs: 1000, now: timers.now, sleep: timers.sleep });
+  const limiter = new OutboundRateLimiter({
+    minIntervalMs: 1000,
+    now: timers.now,
+    sleep: timers.sleep
+  });
   const calls = [];
   const client = new TelegramClient('token', {
     rateLimiter: limiter,
     fetch: async (url, init) => {
       calls.push({ url, body: JSON.parse(init.body) });
-      return new Response(JSON.stringify({ ok: true, result: { message_id: calls.length } }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' }
-      });
+      return new Response(
+        JSON.stringify({ ok: true, result: { message_id: calls.length } }),
+        {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        }
+      );
     }
   });
 
@@ -225,6 +315,13 @@ test('TelegramClient routes sends through an injected limiter without changing t
   await client.sendMessage(42, 'second');
 
   assert.equal(calls.length, 2);
-  assert.deepEqual(calls.map(call => call.body.text), ['first', 'second']);
-  assert.deepEqual(timers.sleeps, [1000], 'per-chat pacing must apply to real sends');
+  assert.deepEqual(
+    calls.map((call) => call.body.text),
+    ['first', 'second']
+  );
+  assert.deepEqual(
+    timers.sleeps,
+    [1000],
+    'per-chat pacing must apply to real sends'
+  );
 });

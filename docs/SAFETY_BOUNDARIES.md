@@ -42,8 +42,8 @@ message or persisted.
 ### Call sites (do not re-implement)
 
 `src/core/audit.js`, `src/core/incidents.js`, `src/core/runtime-diagnostics.js`,
-`src/plugins/cloudflare/service.js`, `src/index.js` (`safeErrorMessage`), and
-`src/github.js` (job logs are redacted before the tail is selected).
+`src/plugins/cloudflare/service.js`, and `src/github.js` (job logs are redacted before the
+tail is selected). Studio's webhook continues to log only outcome metadata.
 
 A new feature adds a call site; it does not add a pattern. New patterns go here with a test in
 `test/redact.test.js`.

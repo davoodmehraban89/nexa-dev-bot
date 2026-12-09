@@ -1,32 +1,69 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { REDACTED, redactText, redactValue, redactError } from '../src/core/redact.js';
+import {
+  REDACTED,
+  redactText,
+  redactValue,
+  redactError
+} from '../src/core/redact.js';
 
 const SAMPLES = [
-  ['github classic token', 'ghp_', 'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8', 'token'],
-  ['github fine grained token', 'github_pat_', '11ABCDEFG0123456789_abcdefghijklmnopqrstuvwxyz0123456789ABCDEF', 'token'],
-  ['github oauth token', 'gho_', 'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8', 'token'],
+  [
+    'github classic token',
+    'ghp_',
+    'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8',
+    'token'
+  ],
+  [
+    'github fine grained token',
+    'github_pat_',
+    '11ABCDEFG0123456789_abcdefghijklmnopqrstuvwxyz0123456789ABCDEF',
+    'token'
+  ],
+  [
+    'github oauth token',
+    'gho_',
+    'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8',
+    'token'
+  ],
   ['github app token', 'ghs_', 'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8', 'token'],
   ['aws access key id', 'AKIA', 'IOSFODNN7EXAMPLE', 'token'],
   ['aws temporary key id', 'ASIA', 'IOSFODNN7EXAMPLE', 'token']
 ];
 
-for (const [label, prefix, body, _kind] of SAMPLES) {
+for (const [label, prefix, body] of SAMPLES) {
   test(`redacts ${label}`, () => {
     const secret = `${prefix}${body}`;
-    const output = redactText(`provider failed with ${secret} while calling api`);
+    const output = redactText(
+      `provider failed with ${secret} while calling api`
+    );
 
-    assert.equal(output.includes(secret), false, `${label} must never survive redaction`);
-    assert.equal(output.includes(prefix), false, `${label} prefix must be redacted too`);
+    assert.equal(
+      output.includes(secret),
+      false,
+      `${label} must never survive redaction`
+    );
+    assert.equal(
+      output.includes(prefix),
+      false,
+      `${label} prefix must be redacted too`
+    );
     assert.match(output, /\[REDACTED\]/);
-    assert.match(output, /while calling api/, 'surrounding log text must be preserved');
+    assert.match(
+      output,
+      /while calling api/,
+      'surrounding log text must be preserved'
+    );
   });
 }
 
 test('redacts bearer credentials but keeps the scheme readable', () => {
-  const credential = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dBjftJeZ4CVPmB92K27uhbUJU1p1r_wW1gFWFOEjXk';
-  const output = redactText(`curl -H "Authorization: Bearer ${credential}" https://api.github.com`);
+  const credential =
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dBjftJeZ4CVPmB92K27uhbUJU1p1r_wW1gFWFOEjXk';
+  const output = redactText(
+    `curl -H "Authorization: Bearer ${credential}" https://api.github.com`
+  );
 
   assert.equal(output.includes(credential), false);
   assert.match(output, /Bearer \[REDACTED\]/);
@@ -54,7 +91,9 @@ test('redacts telegram bot tokens and slack tokens', () => {
 });
 
 test('redacts key=value and key: value credential shapes', () => {
-  const output = redactText('GET https://example.test/path?access_token=abc123def456&ref=main failed\npassword: hunter2\napi_key=zzz999');
+  const output = redactText(
+    'GET https://example.test/path?access_token=abc123def456&ref=main failed\npassword: hunter2\napi_key=zzz999'
+  );
 
   assert.equal(output.includes('abc123def456'), false);
   assert.equal(output.includes('hunter2'), false);
@@ -64,20 +103,25 @@ test('redacts key=value and key: value credential shapes', () => {
 
 test('redacts exact known secret values that have no recognizable pattern', () => {
   const signingSecret = 'plain-signing-secret-value';
-  const output = redactText(`signature mismatch for ${signingSecret}`, { knownSecrets: [signingSecret, ''] });
+  const output = redactText(`signature mismatch for ${signingSecret}`, {
+    knownSecrets: [signingSecret, '']
+  });
 
   assert.equal(output.includes(signingSecret), false);
   assert.match(output, /\[REDACTED\]/);
 });
 
 test('redacts a truncated known secret fragment only when the full value is present', () => {
-  const output = redactText('no secret here', { knownSecrets: ['plain-signing-secret-value'] });
+  const output = redactText('no secret here', {
+    knownSecrets: ['plain-signing-secret-value']
+  });
 
   assert.equal(output, 'no secret here');
 });
 
 test('never redacts safe engineering text such as commit SHAs, file paths and assertion diffs', () => {
-  const safe = 'run 5d1c083d326db327cc3973a9d3adecc1d8092c91 · test/auth.test.js — "expected 200, got 401" on main';
+  const safe =
+    'run 5d1c083d326db327cc3973a9d3adecc1d8092c91 · test/auth.test.js — "expected 200, got 401" on main';
   assert.equal(redactText(safe), safe);
 });
 
@@ -99,7 +143,10 @@ test('bounds output length after redaction so a partially cut secret can never l
   const secret = 'ghp_A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8';
   const output = redactText(`${'x'.repeat(50)}${secret}`, { maxLength: 40 });
 
-  assert.ok(output.length <= 40, `expected bounded output, got ${output.length}`);
+  assert.ok(
+    output.length <= 40,
+    `expected bounded output, got ${output.length}`
+  );
   assert.equal(output.includes('ghp_'), false);
   assert.match(output, /truncated/);
 });
@@ -122,7 +169,10 @@ test('redactValue walks nested objects and arrays while preserving structure', (
 });
 
 test('redactValue applies known secrets and keeps nullish values intact', () => {
-  const output = redactValue({ a: null, b: undefined, c: 'plain-signing-secret-value' }, { knownSecrets: ['plain-signing-secret-value'] });
+  const output = redactValue(
+    { a: null, b: undefined, c: 'plain-signing-secret-value' },
+    { knownSecrets: ['plain-signing-secret-value'] }
+  );
 
   assert.equal(output.a, null);
   assert.equal(output.b, undefined);
@@ -142,7 +192,10 @@ test('redactError returns a bounded message that never contains the secret or th
 });
 
 test('redactError accepts contextual known secrets', () => {
-  const output = redactError(new Error('bad value plain-signing-secret-value'), { knownSecrets: ['plain-signing-secret-value'] });
+  const output = redactError(
+    new Error('bad value plain-signing-secret-value'),
+    { knownSecrets: ['plain-signing-secret-value'] }
+  );
 
   assert.match(output.message, /bad value/);
   assert.equal(output.message.includes('plain-signing-secret-value'), false);

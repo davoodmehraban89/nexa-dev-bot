@@ -1,4 +1,5 @@
 import { DEFAULT_CONFIG } from './config.js';
+import { redactText } from './core/redact.js';
 
 const clampPage = value => Math.max(1, Math.min(100, Number(value) || 1));
 const clampPerPage = (value, fallback = 10) => Math.max(1, Math.min(20, Number(value) || fallback));
@@ -11,11 +12,25 @@ const encodedPath = value => String(value || '').split('/').filter(Boolean).map(
 const decodeBase64Utf8 = value => { let binary; try { binary = atob(String(value || '').replace(/\s/g, '')); } catch { throw new Error('GitHub file content is not valid base64'); } const bytes = Uint8Array.from(binary, char => char.charCodeAt(0)); try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { throw new Error('GitHub file content is not valid UTF-8 text'); } };
 
 export class GitHubService {
-  constructor(token = '', owner = DEFAULT_CONFIG.defaultOwner) { this.token = token; this.owner = owner; this.baseUrl = 'https://api.github.com'; }
+  constructor(token = '', owner = DEFAULT_CONFIG.defaultOwner, { knownSecrets = [] } = {}) {
+    this.token = token;
+    this.owner = owner;
+    this.baseUrl = 'https://api.github.com';
+    this.knownSecrets = [token, ...knownSecrets];
+  }
   requireToken() { if (!this.token) throw new Error('GITHUB_TOKEN is not configured'); }
   getHeaders() { this.requireToken(); return { 'User-Agent': 'Nexa-Dev-Bot-v1.1', 'Accept': 'application/vnd.github+json', 'Authorization': `Bearer ${this.token}`, 'X-GitHub-Api-Version': '2022-11-28' }; }
   async requestJson(url, label, { method = 'GET', body, allowEmpty = false, allowNotFound = false } = {}) { const headers = this.getHeaders(); const options = { method, headers }; if (body !== undefined) { options.body = JSON.stringify(body); options.headers = { ...headers, 'Content-Type': 'application/json' }; } const res = await fetch(url, options); const raw = await res.text(); let parsed = null; if (raw) { try { parsed = JSON.parse(raw); } catch { parsed = null; } } if (!res.ok) { if (allowNotFound && res.status === 404) return null; const providerMessage = parsed?.message || raw.slice(0, 240); const detail = providerMessage ? ` ${providerMessage}` : ''; const error = new Error(`${label} failed: ${res.status}${detail}`); error.status = res.status; throw error; } if (allowEmpty) return { accepted: true, status: res.status }; if (!raw) return null; if (parsed === null) throw new Error(`${label} failed: invalid JSON response`); return parsed; }
-  async requestText(url, label, { maxChars = 12000 } = {}) { const res = await fetch(url, { method: 'GET', headers: this.getHeaders() }); const raw = await res.text(); if (!res.ok) { const detail = raw ? ` ${raw.slice(0, 240)}` : ''; throw new Error(`${label} failed: ${res.status}${detail}`); } const limit = Math.max(1, Math.min(20000, Number(maxChars) || 12000)); return { text: raw.length > limit ? raw.slice(-limit) : raw, truncated: raw.length > limit }; }
+  async requestText(url, label, { maxChars = 12000 } = {}) {
+    const response = await fetch(url, { method: 'GET', headers: this.getHeaders() });
+    const text = redactText(await response.text(), { knownSecrets: this.knownSecrets, maxLength: Infinity });
+    if (!response.ok) {
+      const detail = text ? ` ${text.slice(0, 240)}` : '';
+      throw new Error(`${label} failed: ${response.status}${detail}`);
+    }
+    const limit = Math.max(1, Math.min(20000, Number(maxChars) || 12000));
+    return { text: text.slice(-limit), truncated: text.length > limit };
+  }
   repoUrl(repo, suffix = '') { return `${this.baseUrl}/repos/${encodeURIComponent(this.owner)}/${encodeURIComponent(repo)}${suffix}`; }
   repositoryLookupUrl(repoRef) { const value = String(repoRef || ''); return /^\d+$/.test(value) ? `${this.baseUrl}/repositories/${value}` : this.repoUrl(value); }
   repositoryApiBase(fullName) { const parts = String(fullName || '').split('/').filter(Boolean); if (parts.length !== 2) throw new Error('GitHub repository full_name is invalid'); return `${this.baseUrl}/repos/${parts.map(encodeURIComponent).join('/')}`; }

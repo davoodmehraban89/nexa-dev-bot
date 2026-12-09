@@ -249,6 +249,43 @@ notification pipeline and its own acceptance evidence.
 - LOCAL COMMITS ONLY — branch not pushed, no PR opened, no deploy, no owner acceptance.
 - Do not mark phase 0 / 0b accepted from local tests alone.
 
+## V3 Slice A — repository onboarding and search (branch `feat/v3-a-repo-onboarding`) — LOCAL ONLY
+Base: `feat/v3-0b-shared-safety-core` @ `18fd223` (stacked, because the guide reuses `src/core/redact.js`).
+Handbook: `docs/v3/HANDBOOK.md` on branch `docs/nexa-v3-handoff` @ `a2e8f3c`; entry instruction `docs/v3/START.md`.
+Entry path: Projects → Repository → «📖 از کجا شروع کنم؟» (`guide:<repoId>` → `github.repo.guide`, risk READ).
+
+### Delivered
+- `src/core/repo-guide.js` — `parseRepoRef` (GitHub URL / owner-repo slug / numeric id, rejects foreign hosts),
+  `buildRepoGuide` (purpose, stack, documented commands with evidence, entry points, tests, structure,
+  states, notes), `EXTRACTOR_VERSION`, all output bounded.
+- `src/core/repo-guide-cache.js` — key bound to access boundary + repo id + commit SHA + extractor version,
+  TTL + entry cap + `invalidateRepo`.
+- `src/core/repo-search.js` — Persian/Latin normalization, typed results (repo/issue/file), access-boundary
+  filtering, named missing-permission problems, explicit empty/partial states.
+- `src/github.js` — `getRepositoryByFullName`, `listTreeRecursive` (bounded, propagates GitHub truncation),
+  `getOptionalFileAtRef` (404 → null, other errors still thrown).
+- `src/plugins/github/repo-onboarding.js` — `loadRepoGuide` orchestration (branch → head SHA → tree →
+  README/manifests at that SHA), `renderRepoGuideView`, `renderRepoSearchView`.
+- `src/plugins/github/plugin.js` — `guide:<repoId>` route and the repository-page entry button; per-isolate
+  guide cache created at factory time.
+- `src/plugins/github/manifest.js` — `github.repo.guide`, `github.repo.search` (READ), manifest version 9.
+- `test/fixtures/repos/` — Node, Python and no-README fixtures; `docs/V3_SLICE_A.md`.
+
+### TDD evidence (local, Node 20.20.2, `node --test test/*.test.js`)
+- RED: `test/repo-guide.test.js` and `test/repo-search.test.js` failed with `ERR_MODULE_NOT_FOUND` for the
+  two new core modules; `test/github-repo-guide.test.js` failed the same way for `repo-onboarding.js`.
+- GREEN: 33 core cases, then 13 provider/plugin cases.
+- Full suite on this branch: **354 tests, 354 pass, 0 fail / 0 skip** (45 new tests over the 309 of 0b).
+- CI has not run on this branch; nothing is deployed.
+
+### Deliberate deferrals (documented in `docs/V3_SLICE_A.md`)
+- Chat-side text input for search: the engine and view exist and are tested, the Telegram pending-input path is
+  not wired, and no non-functional button was added. Studio/F owns the primary search surface.
+- Slice F ("where is this code", "since last time") not started.
+
+### Status
+- LOCAL COMMITS ONLY — branch not pushed, no draft PR opened, no CI run, no deploy, no owner acceptance.
+
 ## V3 Handbook vs live `main` — verified discrepancies (2026-12-09)
 Recorded because the handbook instructs: live code overrides the document, contradictions must be logged.
 1. Handbook says ~160 tests; live `main` has 64 test files / **266 tests**.

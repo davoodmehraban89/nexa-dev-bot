@@ -8,6 +8,7 @@ import { DurableApprovalReplayStore } from './core/durable-replay-store.js';
 import { DurableWorkspaceStoreClient } from './core/workspace-store.js';
 import { WORKSPACE_EDITOR_LIMITS } from './core/workspace-policy.js';
 import { AuditLogger } from './core/audit.js';
+import { secretsFromEnv } from './core/redact.js';
 import { PluginRouter } from './core/router.js';
 import { buildApprovedActionFailedView, buildCallbackFailureView } from './core/callback-failure-view.js';
 import { createGitHubPlugin } from './plugins/github/plugin.js';
@@ -115,7 +116,9 @@ export class NexaDevBot {
   constructor(env = {}) {
     this.env = env;
     this.telegram = new TelegramClient(env.TELEGRAM_BOT_TOKEN || '');
-    this.github = new GitHubService(env.GITHUB_TOKEN || '', env.GITHUB_OWNER || 'davoodmehraban89');
+    this.github = new GitHubService(env.GITHUB_TOKEN || '', env.GITHUB_OWNER || 'davoodmehraban89', {
+      knownSecrets: secretsFromEnv(env)
+    });
     this.menu = new MenuManager(this.github);
     this.replayStore = new DurableApprovalReplayStore({ namespace: env.APPROVAL_REPLAY_GUARD });
     this.workspaceStore = new DurableWorkspaceStoreClient({ namespace: env.WORKSPACE_STORE });

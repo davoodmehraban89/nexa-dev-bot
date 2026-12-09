@@ -1,4 +1,6 @@
 import { createGitHubPlugin as createLegacyGitHubPlugin } from './plugin-legacy.js';
+import { loadRepoGuide, renderRepoGuideView, GUIDE_ACTION } from './repo-onboarding.js';
+import { RepoGuideCache } from '../../core/repo-guide-cache.js';
 
 const FULL_SHA = /^[a-f0-9]{40}$/i;
 const from36 = value => /^[0-9a-z]+$/i.test(String(value || '')) ? Number.parseInt(value, 36) : NaN;
@@ -26,6 +28,9 @@ const appendBeforeBack = (view, row) => {
 export function createGitHubPlugin(options = {}) {
   const { github } = options;
   const base = createLegacyGitHubPlugin(options);
+  // Guides are per-isolate cached; the key includes the access boundary and the
+  // exact commit, so a stale or cross-principal guide can never be served.
+  const guideCache = options.guideCache || new RepoGuideCache();
 
   return {
     ...base,
@@ -108,8 +113,34 @@ export function createGitHubPlugin(options = {}) {
         };
       }
 
+      const guideMatch = String(data || '').match(/^guide:(\d+)$/);
+      if (guideMatch) {
+        const guideRepoId = Number(guideMatch[1]);
+        return {
+          actionId: GUIDE_ACTION,
+          execute: async () => renderRepoGuideView(await loadRepoGuide({
+            github,
+            repoRef: guideRepoId,
+            cache: guideCache,
+            accessBoundary: options.accessBoundary || 'owner'
+          }))
+        };
+      }
+
       const route = base.resolveCallback(data, context);
       if (!route || typeof route.execute !== 'function') return route;
+
+      const repoDetail = String(data || '').match(/^repo:(\d+)$/);
+      if (repoDetail) {
+        const guideRepoId = Number(repoDetail[1]);
+        return {
+          ...route,
+          execute: async () => appendBeforeBack(
+            await route.execute(),
+            [{ text: '📖 از کجا شروع کنم؟', callback_data: `guide:${guideRepoId}` }]
+          )
+        };
+      }
 
       const detail = String(data || '').match(/^prdetail:(\d+):(\d+)$/);
       const runDetail = String(data || '').match(/^run:(\d+):(\d+)$/);

@@ -1,0 +1,26 @@
+{
+  "repository": {
+    "id": "810000103",
+    "name": "gadget",
+    "fullName": "octo-owner/gadget",
+    "private": false,
+    "description": "",
+    "defaultBranch": "main",
+    "archived": false,
+    "htmlUrl": "https://github.com/octo-owner/gadget"
+  },
+  "sources": {
+    "sha": "1c6d2f4b903f19a0c7d8b5e2146c9a7f0d3b8e5a",
+    "readmePath": null,
+    "readmeText": null,
+    "manifests": {
+      "go.mod": "module github.com/octo-owner/gadget\n\ngo 1.22\n"
+    },
+    "tree": [
+      { "path": "go.mod", "type": "file", "size": 60 },
+      { "path": "main.go", "type": "file", "size": 400 },
+      { "path": "gadget_test.go", "type": "file", "size": 300 }
+    ],
+    "treeTruncated": true
+  }
+}

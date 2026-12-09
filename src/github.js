@@ -77,4 +77,30 @@ export class GitHubService {
   async rerunJob(repoRef, jobId) { const id = numericId(jobId, 'workflow job'); const { apiBase } = await this.getRepositoryContext(repoRef); return this.requestJson(`${apiBase}/actions/jobs/${id}/rerun`, 'GitHub rerun workflow job', { method: 'POST', allowEmpty: true }); }
   async rerunFailedWorkflowRun(repoRef, runId) { const id = numericId(runId, 'workflow run'); const { apiBase } = await this.getRepositoryContext(repoRef); return this.requestJson(`${apiBase}/actions/runs/${id}/rerun-failed-jobs`, 'GitHub rerun failed jobs', { method: 'POST', allowEmpty: true }); }
   async cancelWorkflowRun(repoRef, runId) { const id = numericId(runId, 'workflow run'); const { apiBase } = await this.getRepositoryContext(repoRef); return this.requestJson(`${apiBase}/actions/runs/${id}/cancel`, 'GitHub cancel workflow run', { method: 'POST', allowEmpty: true }); }
+  async listTreeRecursive(repoRef, sha, { maxEntries = 3000 } = {}) {
+    if (!/^[a-f0-9]{40}$/i.test(String(sha || ''))) throw new Error('Invalid Git tree SHA');
+    const limit = Number.isSafeInteger(Number(maxEntries)) && Number(maxEntries) > 0 ? Number(maxEntries) : 3000;
+    const { apiBase } = await this.getRepositoryContext(repoRef);
+    const data = await this.requestJson(`${apiBase}/git/trees/${encodeURIComponent(sha)}?recursive=1`, 'GitHub tree');
+    const entries = (data.tree || [])
+      .filter(item => item.type === 'tree' || item.type === 'blob')
+      .map(item => ({ path: item.path, type: item.type === 'tree' ? 'dir' : 'file', size: item.size ?? 0, sha: item.sha || '' }));
+    return { entries: entries.slice(0, limit), truncated: Boolean(data.truncated) || entries.length > limit };
+  }
+  async getOptionalFileAtRef(repoRef, path, ref) {
+    try {
+      const file = await this.getFileAtRef(repoRef, path, ref);
+      return { path: file.path, text: file.content, size: file.size };
+    } catch (error) {
+      if (error?.status === 404) return null;
+      throw error;
+    }
+  }
+  async getRepositoryByFullName(fullName) {
+    const parts = String(fullName || '').split('/').filter(Boolean);
+    if (parts.length !== 2) throw new Error('GitHub repository full_name is invalid');
+    const apiBase = this.repositoryApiBase(parts.join('/'));
+    const raw = await this.requestJson(apiBase, 'GitHub repository');
+    return { ...this.mapRepository(raw), apiBase };
+  }
 }
